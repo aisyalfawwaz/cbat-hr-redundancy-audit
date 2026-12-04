@@ -1,0 +1,1358 @@
+[
+  {
+    "condition": "smerdov_mental_load",
+    "model": "ALON",
+    "n_samples": 3904,
+    "n_subjects": 10,
+    "n_classes": 5,
+    "cv_scheme": "True 10-fold LOSO",
+    "n_seeds": 5,
+    "n_params": 23148,
+    "zero_r_acc": 0.3197,
+    "zero_r_macro_f1": 0.0969,
+    "metrics": {
+      "full": {
+        "accuracy": 0.1775,
+        "balanced_accuracy": 0.1433,
+        "macro_f1": 0.1426,
+        "qwk": -0.0343,
+        "ordinal_mae": 1.7359,
+        "majority_class_acc": 0.3197,
+        "spearman_rho": -0.0416,
+        "brier_score": 0.8238,
+        "ece": 0.0839
+      },
+      "BPM": {
+        "accuracy": 0.1759,
+        "balanced_accuracy": 0.1296,
+        "macro_f1": 0.1286,
+        "qwk": -0.0662,
+        "ordinal_mae": 1.7065,
+        "majority_class_acc": 0.3197,
+        "spearman_rho": -0.0732,
+        "brier_score": 0.8256,
+        "ece": 0.0779
+      },
+      "noBPM": {
+        "accuracy": 0.1847,
+        "balanced_accuracy": 0.1708,
+        "macro_f1": 0.1638,
+        "qwk": -0.0019,
+        "ordinal_mae": 1.6566,
+        "majority_class_acc": 0.3197,
+        "spearman_rho": -0.007,
+        "brier_score": 0.8097,
+        "ece": 0.0587
+      }
+    },
+    "seed_disp": {
+      "full": {
+        "acc_mean": 0.1775,
+        "acc_sd": 0.0374,
+        "f1_mean": 0.1326,
+        "f1_sd": 0.0177
+      },
+      "BPM": {
+        "acc_mean": 0.1759,
+        "acc_sd": 0.0314,
+        "f1_mean": 0.1174,
+        "f1_sd": 0.0179
+      },
+      "noBPM": {
+        "acc_mean": 0.1847,
+        "acc_sd": 0.0341,
+        "f1_mean": 0.1387,
+        "f1_sd": 0.0178
+      }
+    },
+    "macro_f1_inference": {
+      "delta_del": -0.0212,
+      "delta_del_ci95": [
+        -0.0361,
+        -0.0059
+      ],
+      "delta_add": 0.0141,
+      "delta_add_ci95": [
+        -0.0031,
+        0.0291
+      ],
+      "p_perm_del": 0.0566,
+      "p_perm_add": 0.0996,
+      "perm_mode": "exact_2^10=1024",
+      "tost_param_p": 0.0679,
+      "tost_boot_p": 0.121,
+      "tost_ci90": [
+        -0.0332,
+        -0.0083
+      ],
+      "tost_equivalent": false,
+      "q_fdr_add": 0.2988
+    },
+    "acc_inference": {
+      "delta_del": -0.0072,
+      "delta_del_ci95": [
+        -0.0303,
+        0.0188
+      ],
+      "tost_boot_p": 0.0272,
+      "tost_equivalent": true
+    },
+    "regime_classification": {
+      "bcri_gated": null,
+      "bcri_gate_status": "GATED_NEAR_ZERO_DENOM",
+      "regime": "Regime II (Cardiac-Required / Non-Redundant)",
+      "delta_del": -0.021199999999999997,
+      "delta_add": 0.014000000000000012,
+      "lift_over_zeror": 0.045700000000000005
+    },
+    "integrity": {
+      "mean_l2_x_diff": 4155.5275,
+      "mean_bpm_grad_norm": 0.00092,
+      "pred_agreement_pct_seed0": 49.59,
+      "pred_agreement_kappa_seed0": 0.2795
+    }
+  },
+  {
+    "condition": "smerdov_pvp_vs_pvc",
+    "model": "ALON",
+    "n_samples": 3904,
+    "n_subjects": 10,
+    "n_classes": 2,
+    "cv_scheme": "True 10-fold LOSO",
+    "n_seeds": 3,
+    "n_params": 23049,
+    "zero_r_acc": 0.6762,
+    "zero_r_macro_f1": 0.4034,
+    "metrics": {
+      "full": {
+        "accuracy": 0.5566,
+        "balanced_accuracy": 0.5678,
+        "macro_f1": 0.5437,
+        "qwk": 0.118,
+        "ordinal_mae": 0.4434,
+        "majority_class_acc": 0.6762,
+        "spearman_rho": 0.1268,
+        "brier_score": 0.483,
+        "ece": 0.0247
+      },
+      "BPM": {
+        "accuracy": 0.5294,
+        "balanced_accuracy": 0.5392,
+        "macro_f1": 0.5167,
+        "qwk": 0.0681,
+        "ordinal_mae": 0.4706,
+        "majority_class_acc": 0.6762,
+        "spearman_rho": 0.0735,
+        "brier_score": 0.4877,
+        "ece": 0.0561
+      },
+      "noBPM": {
+        "accuracy": 0.5541,
+        "balanced_accuracy": 0.4913,
+        "macro_f1": 0.4913,
+        "qwk": -0.0174,
+        "ordinal_mae": 0.4459,
+        "majority_class_acc": 0.6762,
+        "spearman_rho": -0.0174,
+        "brier_score": 0.4974,
+        "ece": 0.0414
+      }
+    },
+    "seed_disp": {
+      "full": {
+        "acc_mean": 0.5566,
+        "acc_sd": 0.0087,
+        "f1_mean": 0.5432,
+        "f1_sd": 0.0041
+      },
+      "BPM": {
+        "acc_mean": 0.5294,
+        "acc_sd": 0.0266,
+        "f1_mean": 0.5131,
+        "f1_sd": 0.0114
+      },
+      "noBPM": {
+        "acc_mean": 0.5541,
+        "acc_sd": 0.0357,
+        "f1_mean": 0.4876,
+        "f1_sd": 0.011
+      }
+    },
+    "macro_f1_inference": {
+      "delta_del": 0.0524,
+      "delta_del_ci95": [
+        -0.0183,
+        0.1043
+      ],
+      "delta_add": 0.027,
+      "delta_add_ci95": [
+        0.0038,
+        0.0548
+      ],
+      "p_perm_del": 0.0762,
+      "p_perm_add": 0.0322,
+      "perm_mode": "exact_2^10=1024",
+      "tost_param_p": 0.529,
+      "tost_boot_p": 0.7377,
+      "tost_ci90": [
+        -0.0067,
+        0.0966
+      ],
+      "tost_equivalent": false,
+      "q_fdr_add": 0.1368
+    },
+    "acc_inference": {
+      "delta_del": 0.0025,
+      "delta_del_ci95": [
+        -0.0923,
+        0.0901
+      ],
+      "tost_boot_p": 0.2873,
+      "tost_equivalent": false
+    },
+    "regime_classification": {
+      "bcri_gated": null,
+      "bcri_gate_status": "GATED_NEAR_ZERO_DENOM",
+      "regime": "Regime II (Cardiac-Required / Non-Redundant)",
+      "delta_del": 0.05239999999999995,
+      "delta_add": 0.026999999999999913,
+      "lift_over_zeror": 0.14029999999999998
+    },
+    "integrity": {
+      "mean_l2_x_diff": 4155.5275,
+      "mean_bpm_grad_norm": 0.0007,
+      "pred_agreement_pct_seed0": 59.53,
+      "pred_agreement_kappa_seed0": 0.1706
+    }
+  },
+  {
+    "condition": "smerdov_performance",
+    "model": "ALON",
+    "n_samples": 3904,
+    "n_subjects": 10,
+    "n_classes": 5,
+    "cv_scheme": "True 10-fold LOSO",
+    "n_seeds": 3,
+    "n_params": 23148,
+    "zero_r_acc": 0.3673,
+    "zero_r_macro_f1": 0.1075,
+    "metrics": {
+      "full": {
+        "accuracy": 0.26,
+        "balanced_accuracy": 0.1989,
+        "macro_f1": 0.1698,
+        "qwk": -0.051,
+        "ordinal_mae": 1.2615,
+        "majority_class_acc": 0.3673,
+        "spearman_rho": 0.006,
+        "brier_score": 0.8026,
+        "ece": 0.0689
+      },
+      "BPM": {
+        "accuracy": 0.3002,
+        "balanced_accuracy": 0.2124,
+        "macro_f1": 0.1853,
+        "qwk": -0.0413,
+        "ordinal_mae": 1.1933,
+        "majority_class_acc": 0.3673,
+        "spearman_rho": 0.0167,
+        "brier_score": 0.7901,
+        "ece": 0.0632
+      },
+      "noBPM": {
+        "accuracy": 0.325,
+        "balanced_accuracy": 0.2485,
+        "macro_f1": 0.2093,
+        "qwk": 0.0481,
+        "ordinal_mae": 1.1143,
+        "majority_class_acc": 0.3673,
+        "spearman_rho": 0.1025,
+        "brier_score": 0.7831,
+        "ece": 0.0734
+      }
+    },
+    "seed_disp": {
+      "full": {
+        "acc_mean": 0.26,
+        "acc_sd": 0.0362,
+        "f1_mean": 0.1686,
+        "f1_sd": 0.0144
+      },
+      "BPM": {
+        "acc_mean": 0.3002,
+        "acc_sd": 0.0425,
+        "f1_mean": 0.1813,
+        "f1_sd": 0.0144
+      },
+      "noBPM": {
+        "acc_mean": 0.325,
+        "acc_sd": 0.0175,
+        "f1_mean": 0.2027,
+        "f1_sd": 0.0048
+      }
+    },
+    "macro_f1_inference": {
+      "delta_del": -0.0395,
+      "delta_del_ci95": [
+        -0.0529,
+        -0.026
+      ],
+      "delta_add": -0.0156,
+      "delta_add_ci95": [
+        -0.0333,
+        0.0005
+      ],
+      "p_perm_del": 0.0059,
+      "p_perm_add": 0.9902,
+      "perm_mode": "exact_2^10=1024",
+      "tost_param_p": 0.9055,
+      "tost_boot_p": 0.929,
+      "tost_ci90": [
+        -0.0509,
+        -0.0285
+      ],
+      "tost_equivalent": false,
+      "q_fdr_add": 0.9902
+    },
+    "acc_inference": {
+      "delta_del": -0.065,
+      "delta_del_ci95": [
+        -0.099,
+        -0.0304
+      ],
+      "tost_boot_p": 0.976,
+      "tost_equivalent": false
+    },
+    "regime_classification": {
+      "bcri_gated": null,
+      "bcri_gate_status": "GATED_NEGATIVE_TRANSFER",
+      "regime": "Regime II (Cardiac-Required / Non-Redundant)",
+      "delta_del": -0.03950000000000001,
+      "delta_add": -0.015499999999999986,
+      "lift_over_zeror": 0.0778
+    },
+    "integrity": {
+      "mean_l2_x_diff": 4155.5275,
+      "mean_bpm_grad_norm": 0.00092,
+      "pred_agreement_pct_seed0": 66.91,
+      "pred_agreement_kappa_seed0": 0.4989
+    }
+  },
+  {
+    "condition": "cepav_challenge_threat",
+    "model": "ALON",
+    "n_samples": 1757,
+    "n_subjects": 272,
+    "n_classes": 2,
+    "cv_scheme": "5-fold StratifiedGroupKFold",
+    "n_seeds": 3,
+    "n_params": 28560,
+    "zero_r_acc": 0.7297,
+    "zero_r_macro_f1": 0.4218,
+    "metrics": {
+      "full": {
+        "accuracy": 0.6686,
+        "balanced_accuracy": 0.5036,
+        "macro_f1": 0.4912,
+        "qwk": 0.0086,
+        "ordinal_mae": 0.3314,
+        "majority_class_acc": 0.7297,
+        "spearman_rho": 0.0093,
+        "brier_score": 0.4788,
+        "ece": 0.1353
+      },
+      "BPM": {
+        "accuracy": 0.6669,
+        "balanced_accuracy": 0.4952,
+        "macro_f1": 0.4783,
+        "qwk": -0.0115,
+        "ordinal_mae": 0.3331,
+        "majority_class_acc": 0.7297,
+        "spearman_rho": -0.0128,
+        "brier_score": 0.4715,
+        "ece": 0.1197
+      },
+      "noBPM": {
+        "accuracy": 0.6502,
+        "balanced_accuracy": 0.4811,
+        "macro_f1": 0.4643,
+        "qwk": -0.0446,
+        "ordinal_mae": 0.3498,
+        "majority_class_acc": 0.7297,
+        "spearman_rho": -0.0483,
+        "brier_score": 0.4743,
+        "ece": 0.1056
+      }
+    },
+    "seed_disp": {
+      "full": {
+        "acc_mean": 0.6686,
+        "acc_sd": 0.0233,
+        "f1_mean": 0.4825,
+        "f1_sd": 0.0361
+      },
+      "BPM": {
+        "acc_mean": 0.6669,
+        "acc_sd": 0.0261,
+        "f1_mean": 0.472,
+        "f1_sd": 0.0328
+      },
+      "noBPM": {
+        "acc_mean": 0.6502,
+        "acc_sd": 0.0163,
+        "f1_mean": 0.4641,
+        "f1_sd": 0.0059
+      }
+    },
+    "macro_f1_inference": {
+      "delta_del": 0.027,
+      "delta_del_ci95": [
+        -0.0068,
+        0.0597
+      ],
+      "delta_add": 0.0129,
+      "delta_add_ci95": [
+        -0.009,
+        0.0353
+      ],
+      "p_perm_del": 0.1132,
+      "p_perm_add": 0.143,
+      "perm_mode": "monte_carlo_R=5000",
+      "tost_param_p": 0.0978,
+      "tost_boot_p": 0.4313,
+      "tost_ci90": [
+        -0.0011,
+        0.0543
+      ],
+      "tost_equivalent": false,
+      "q_fdr_add": 0.3432
+    },
+    "acc_inference": {
+      "delta_del": 0.0184,
+      "delta_del_ci95": [
+        -0.0096,
+        0.0472
+      ],
+      "tost_boot_p": 0.198,
+      "tost_equivalent": false
+    },
+    "regime_classification": {
+      "bcri_gated": null,
+      "bcri_gate_status": "GATED_NEAR_ZERO_DENOM",
+      "regime": "Regime II (Cardiac-Required / Non-Redundant)",
+      "delta_del": 0.026900000000000035,
+      "delta_add": 0.012900000000000023,
+      "lift_over_zeror": 0.06940000000000002
+    },
+    "integrity": {
+      "mean_l2_x_diff": 3661.6913,
+      "mean_bpm_grad_norm": 0.00098,
+      "pred_agreement_pct_seed0": 85.66,
+      "pred_agreement_kappa_seed0": 0.2818
+    }
+  },
+  {
+    "condition": "cepav_stress",
+    "model": "ALON",
+    "n_samples": 2298,
+    "n_subjects": 289,
+    "n_classes": 2,
+    "cv_scheme": "5-fold StratifiedGroupKFold",
+    "n_seeds": 3,
+    "n_params": 28956,
+    "zero_r_acc": 0.7263,
+    "zero_r_macro_f1": 0.4207,
+    "metrics": {
+      "full": {
+        "accuracy": 0.6654,
+        "balanced_accuracy": 0.5837,
+        "macro_f1": 0.5829,
+        "qwk": 0.1659,
+        "ordinal_mae": 0.3346,
+        "majority_class_acc": 0.7263,
+        "spearman_rho": 0.1659,
+        "brier_score": 0.4656,
+        "ece": 0.1165
+      },
+      "BPM": {
+        "accuracy": 0.6677,
+        "balanced_accuracy": 0.5911,
+        "macro_f1": 0.5893,
+        "qwk": 0.1789,
+        "ordinal_mae": 0.3323,
+        "majority_class_acc": 0.7263,
+        "spearman_rho": 0.1791,
+        "brier_score": 0.4779,
+        "ece": 0.1347
+      },
+      "noBPM": {
+        "accuracy": 0.6057,
+        "balanced_accuracy": 0.5692,
+        "macro_f1": 0.5548,
+        "qwk": 0.1226,
+        "ordinal_mae": 0.3943,
+        "majority_class_acc": 0.7263,
+        "spearman_rho": 0.1267,
+        "brier_score": 0.4685,
+        "ece": 0.0433
+      }
+    },
+    "seed_disp": {
+      "full": {
+        "acc_mean": 0.6654,
+        "acc_sd": 0.0112,
+        "f1_mean": 0.5826,
+        "f1_sd": 0.0038
+      },
+      "BPM": {
+        "acc_mean": 0.6677,
+        "acc_sd": 0.0103,
+        "f1_mean": 0.5891,
+        "f1_sd": 0.0039
+      },
+      "noBPM": {
+        "acc_mean": 0.6057,
+        "acc_sd": 0.0183,
+        "f1_mean": 0.5538,
+        "f1_sd": 0.0043
+      }
+    },
+    "macro_f1_inference": {
+      "delta_del": 0.0281,
+      "delta_del_ci95": [
+        -0.0068,
+        0.0613
+      ],
+      "delta_add": -0.0064,
+      "delta_add_ci95": [
+        -0.0202,
+        0.0065
+      ],
+      "p_perm_del": 0.1202,
+      "p_perm_add": 0.8216,
+      "perm_mode": "monte_carlo_R=5000",
+      "tost_param_p": 0.9016,
+      "tost_boot_p": 0.4555,
+      "tost_ci90": [
+        -0.0012,
+        0.0564
+      ],
+      "tost_equivalent": false,
+      "q_fdr_add": 0.8963
+    },
+    "acc_inference": {
+      "delta_del": 0.0596,
+      "delta_del_ci95": [
+        0.0293,
+        0.0905
+      ],
+      "tost_boot_p": 0.9722,
+      "tost_equivalent": false
+    },
+    "regime_classification": {
+      "bcri_gated": null,
+      "bcri_gate_status": "GATED_NEGATIVE_TRANSFER",
+      "regime": "Regime II (Cardiac-Required / Non-Redundant)",
+      "delta_del": 0.028100000000000014,
+      "delta_add": -0.006400000000000072,
+      "lift_over_zeror": 0.16860000000000003
+    },
+    "integrity": {
+      "mean_l2_x_diff": 4195.3477,
+      "mean_bpm_grad_norm": 0.00096,
+      "pred_agreement_pct_seed0": 85.03,
+      "pred_agreement_kappa_seed0": 0.6454
+    }
+  },
+  {
+    "condition": "cepav_excitement",
+    "model": "ALON",
+    "n_samples": 2296,
+    "n_subjects": 289,
+    "n_classes": 2,
+    "cv_scheme": "5-fold StratifiedGroupKFold",
+    "n_seeds": 3,
+    "n_params": 28923,
+    "zero_r_acc": 0.7086,
+    "zero_r_macro_f1": 0.4147,
+    "metrics": {
+      "full": {
+        "accuracy": 0.5839,
+        "balanced_accuracy": 0.4777,
+        "macro_f1": 0.476,
+        "qwk": -0.0463,
+        "ordinal_mae": 0.4161,
+        "majority_class_acc": 0.7086,
+        "spearman_rho": -0.0465,
+        "brier_score": 0.4888,
+        "ece": 0.0537
+      },
+      "BPM": {
+        "accuracy": 0.5283,
+        "balanced_accuracy": 0.4844,
+        "macro_f1": 0.4791,
+        "qwk": -0.0281,
+        "ordinal_mae": 0.4717,
+        "majority_class_acc": 0.7086,
+        "spearman_rho": -0.0289,
+        "brier_score": 0.4895,
+        "ece": 0.0614
+      },
+      "noBPM": {
+        "accuracy": 0.5839,
+        "balanced_accuracy": 0.462,
+        "macro_f1": 0.456,
+        "qwk": -0.0815,
+        "ordinal_mae": 0.4161,
+        "majority_class_acc": 0.7086,
+        "spearman_rho": -0.0828,
+        "brier_score": 0.4807,
+        "ece": 0.0449
+      }
+    },
+    "seed_disp": {
+      "full": {
+        "acc_mean": 0.5839,
+        "acc_sd": 0.0081,
+        "f1_mean": 0.4758,
+        "f1_sd": 0.0096
+      },
+      "BPM": {
+        "acc_mean": 0.5283,
+        "acc_sd": 0.022,
+        "f1_mean": 0.4757,
+        "f1_sd": 0.0004
+      },
+      "noBPM": {
+        "acc_mean": 0.5839,
+        "acc_sd": 0.0294,
+        "f1_mean": 0.4505,
+        "f1_sd": 0.0175
+      }
+    },
+    "macro_f1_inference": {
+      "delta_del": 0.02,
+      "delta_del_ci95": [
+        -0.0079,
+        0.048
+      ],
+      "delta_add": -0.0031,
+      "delta_add_ci95": [
+        -0.0262,
+        0.0201
+      ],
+      "p_perm_del": 0.16,
+      "p_perm_add": 0.5859,
+      "perm_mode": "monte_carlo_R=5000",
+      "tost_param_p": 0.0834,
+      "tost_boot_p": 0.235,
+      "tost_ci90": [
+        -0.0032,
+        0.043
+      ],
+      "tost_equivalent": false,
+      "q_fdr_add": 0.7983
+    },
+    "acc_inference": {
+      "delta_del": 0.0,
+      "delta_del_ci95": [
+        -0.0291,
+        0.0288
+      ],
+      "tost_boot_p": 0.0222,
+      "tost_equivalent": true
+    },
+    "regime_classification": {
+      "bcri_gated": null,
+      "bcri_gate_status": "GATED_NEGATIVE_TRANSFER",
+      "regime": "Regime II (Cardiac-Required / Non-Redundant)",
+      "delta_del": 0.019999999999999962,
+      "delta_add": -0.003100000000000047,
+      "lift_over_zeror": 0.06440000000000001
+    },
+    "integrity": {
+      "mean_l2_x_diff": 4194.1117,
+      "mean_bpm_grad_norm": 0.0007,
+      "pred_agreement_pct_seed0": 90.33,
+      "pred_agreement_kappa_seed0": 0.749
+    }
+  },
+  {
+    "condition": "ceap360vr_valence",
+    "model": "ALON",
+    "n_samples": 248,
+    "n_subjects": 32,
+    "n_classes": 2,
+    "cv_scheme": "5-fold StratifiedGroupKFold",
+    "n_seeds": 3,
+    "n_params": 23478,
+    "zero_r_acc": 0.5444,
+    "zero_r_macro_f1": 0.3525,
+    "metrics": {
+      "full": {
+        "accuracy": 0.4825,
+        "balanced_accuracy": 0.4718,
+        "macro_f1": 0.4685,
+        "qwk": -0.0571,
+        "ordinal_mae": 0.5175,
+        "majority_class_acc": 0.5444,
+        "spearman_rho": -0.0578,
+        "brier_score": 0.5264,
+        "ece": 0.0776
+      },
+      "BPM": {
+        "accuracy": 0.496,
+        "balanced_accuracy": 0.4813,
+        "macro_f1": 0.4731,
+        "qwk": -0.0383,
+        "ordinal_mae": 0.504,
+        "majority_class_acc": 0.5444,
+        "spearman_rho": -0.0395,
+        "brier_score": 0.5029,
+        "ece": 0.0438
+      },
+      "noBPM": {
+        "accuracy": 0.5081,
+        "balanced_accuracy": 0.4847,
+        "macro_f1": 0.4571,
+        "qwk": -0.0319,
+        "ordinal_mae": 0.4919,
+        "majority_class_acc": 0.5444,
+        "spearman_rho": -0.0358,
+        "brier_score": 0.5082,
+        "ece": 0.0561
+      }
+    },
+    "seed_disp": {
+      "full": {
+        "acc_mean": 0.4825,
+        "acc_sd": 0.0038,
+        "f1_mean": 0.467,
+        "f1_sd": 0.0059
+      },
+      "BPM": {
+        "acc_mean": 0.496,
+        "acc_sd": 0.0119,
+        "f1_mean": 0.4582,
+        "f1_sd": 0.0359
+      },
+      "noBPM": {
+        "acc_mean": 0.5081,
+        "acc_sd": 0.0087,
+        "f1_mean": 0.4509,
+        "f1_sd": 0.0348
+      }
+    },
+    "macro_f1_inference": {
+      "delta_del": 0.0114,
+      "delta_del_ci95": [
+        -0.0311,
+        0.0594
+      ],
+      "delta_add": -0.0046,
+      "delta_add_ci95": [
+        -0.046,
+        0.0332
+      ],
+      "p_perm_del": 0.6503,
+      "p_perm_add": 0.5877,
+      "perm_mode": "monte_carlo_R=5000",
+      "tost_param_p": 0.083,
+      "tost_boot_p": 0.201,
+      "tost_ci90": [
+        -0.0258,
+        0.0511
+      ],
+      "tost_equivalent": false,
+      "q_fdr_add": 0.7983
+    },
+    "acc_inference": {
+      "delta_del": -0.0255,
+      "delta_del_ci95": [
+        -0.0604,
+        0.0117
+      ],
+      "tost_boot_p": 0.4115,
+      "tost_equivalent": false
+    },
+    "regime_classification": {
+      "bcri_gated": null,
+      "bcri_gate_status": "GATED_NEGATIVE_TRANSFER",
+      "regime": "Regime II (Cardiac-Required / Non-Redundant)",
+      "delta_del": 0.011400000000000021,
+      "delta_add": -0.004599999999999993,
+      "lift_over_zeror": 0.12060000000000004
+    },
+    "integrity": {
+      "mean_l2_x_diff": 1270.4842,
+      "mean_bpm_grad_norm": 0.00201,
+      "pred_agreement_pct_seed0": 68.15,
+      "pred_agreement_kappa_seed0": 0.3228
+    }
+  },
+  {
+    "condition": "ceap360vr_arousal",
+    "model": "ALON",
+    "n_samples": 248,
+    "n_subjects": 32,
+    "n_classes": 2,
+    "cv_scheme": "5-fold StratifiedGroupKFold",
+    "n_seeds": 5,
+    "n_params": 23478,
+    "zero_r_acc": 0.5121,
+    "zero_r_macro_f1": 0.3387,
+    "metrics": {
+      "full": {
+        "accuracy": 0.5073,
+        "balanced_accuracy": 0.5077,
+        "macro_f1": 0.5073,
+        "qwk": 0.0153,
+        "ordinal_mae": 0.4927,
+        "majority_class_acc": 0.5121,
+        "spearman_rho": 0.0153,
+        "brier_score": 0.511,
+        "ece": 0.0626
+      },
+      "BPM": {
+        "accuracy": 0.5121,
+        "balanced_accuracy": 0.5108,
+        "macro_f1": 0.5099,
+        "qwk": 0.0216,
+        "ordinal_mae": 0.4879,
+        "majority_class_acc": 0.5121,
+        "spearman_rho": 0.0217,
+        "brier_score": 0.5016,
+        "ece": 0.0327
+      },
+      "noBPM": {
+        "accuracy": 0.5065,
+        "balanced_accuracy": 0.5071,
+        "macro_f1": 0.5063,
+        "qwk": 0.0142,
+        "ordinal_mae": 0.4935,
+        "majority_class_acc": 0.5121,
+        "spearman_rho": 0.0143,
+        "brier_score": 0.5092,
+        "ece": 0.0574
+      }
+    },
+    "seed_disp": {
+      "full": {
+        "acc_mean": 0.5073,
+        "acc_sd": 0.0238,
+        "f1_mean": 0.5061,
+        "f1_sd": 0.0239
+      },
+      "BPM": {
+        "acc_mean": 0.5121,
+        "acc_sd": 0.0363,
+        "f1_mean": 0.4996,
+        "f1_sd": 0.0336
+      },
+      "noBPM": {
+        "acc_mean": 0.5065,
+        "acc_sd": 0.0232,
+        "f1_mean": 0.5011,
+        "f1_sd": 0.0273
+      }
+    },
+    "macro_f1_inference": {
+      "delta_del": 0.0009,
+      "delta_del_ci95": [
+        -0.0373,
+        0.0392
+      ],
+      "delta_add": -0.0027,
+      "delta_add_ci95": [
+        -0.0557,
+        0.0477
+      ],
+      "p_perm_del": 0.9664,
+      "p_perm_add": 0.5281,
+      "perm_mode": "monte_carlo_R=5000",
+      "tost_param_p": 0.1202,
+      "tost_boot_p": 0.072,
+      "tost_ci90": [
+        -0.0316,
+        0.0333
+      ],
+      "tost_equivalent": false,
+      "q_fdr_add": 0.7983
+    },
+    "acc_inference": {
+      "delta_del": 0.0008,
+      "delta_del_ci95": [
+        -0.0369,
+        0.0389
+      ],
+      "tost_boot_p": 0.0702,
+      "tost_equivalent": false
+    },
+    "regime_classification": {
+      "bcri_gated": null,
+      "bcri_gate_status": "GATED_NEGATIVE_TRANSFER",
+      "regime": "Regime II (Cardiac-Required / Non-Redundant)",
+      "delta_del": 0.0010000000000000009,
+      "delta_add": -0.0026000000000000467,
+      "lift_over_zeror": 0.17120000000000002
+    },
+    "integrity": {
+      "mean_l2_x_diff": 1271.86,
+      "mean_bpm_grad_norm": 0.00181,
+      "pred_agreement_pct_seed0": 68.55,
+      "pred_agreement_kappa_seed0": 0.371
+    }
+  },
+  {
+    "condition": "smarted_valence",
+    "model": "ALON",
+    "n_samples": 1017,
+    "n_subjects": 26,
+    "n_classes": 2,
+    "cv_scheme": "5-fold StratifiedGroupKFold",
+    "n_seeds": 3,
+    "n_params": 23379,
+    "zero_r_acc": 0.5742,
+    "zero_r_macro_f1": 0.3648,
+    "metrics": {
+      "full": {
+        "accuracy": 0.4749,
+        "balanced_accuracy": 0.4729,
+        "macro_f1": 0.4712,
+        "qwk": -0.0531,
+        "ordinal_mae": 0.5251,
+        "majority_class_acc": 0.5742,
+        "spearman_rho": -0.0535,
+        "brier_score": 0.5223,
+        "ece": 0.0873
+      },
+      "BPM": {
+        "accuracy": 0.5129,
+        "balanced_accuracy": 0.4873,
+        "macro_f1": 0.4819,
+        "qwk": -0.0261,
+        "ordinal_mae": 0.4871,
+        "majority_class_acc": 0.5742,
+        "spearman_rho": -0.0266,
+        "brier_score": 0.5037,
+        "ece": 0.0404
+      },
+      "noBPM": {
+        "accuracy": 0.5034,
+        "balanced_accuracy": 0.4972,
+        "macro_f1": 0.4967,
+        "qwk": -0.0056,
+        "ordinal_mae": 0.4966,
+        "majority_class_acc": 0.5742,
+        "spearman_rho": -0.0056,
+        "brier_score": 0.512,
+        "ece": 0.0491
+      }
+    },
+    "seed_disp": {
+      "full": {
+        "acc_mean": 0.4749,
+        "acc_sd": 0.0134,
+        "f1_mean": 0.4631,
+        "f1_sd": 0.005
+      },
+      "BPM": {
+        "acc_mean": 0.5129,
+        "acc_sd": 0.0111,
+        "f1_mean": 0.4814,
+        "f1_sd": 0.0174
+      },
+      "noBPM": {
+        "acc_mean": 0.5034,
+        "acc_sd": 0.0021,
+        "f1_mean": 0.4956,
+        "f1_sd": 0.004
+      }
+    },
+    "macro_f1_inference": {
+      "delta_del": -0.0254,
+      "delta_del_ci95": [
+        -0.0676,
+        0.0115
+      ],
+      "delta_add": -0.0107,
+      "delta_add_ci95": [
+        -0.081,
+        0.0576
+      ],
+      "p_perm_del": 0.2322,
+      "p_perm_add": 0.5987,
+      "perm_mode": "monte_carlo_R=5000",
+      "tost_param_p": 0.4626,
+      "tost_boot_p": 0.3879,
+      "tost_ci90": [
+        -0.0595,
+        0.0065
+      ],
+      "tost_equivalent": false,
+      "q_fdr_add": 0.7983
+    },
+    "acc_inference": {
+      "delta_del": -0.0285,
+      "delta_del_ci95": [
+        -0.0746,
+        0.0112
+      ],
+      "tost_boot_p": 0.4505,
+      "tost_equivalent": false
+    },
+    "regime_classification": {
+      "bcri_gated": null,
+      "bcri_gate_status": "GATED_NEGATIVE_TRANSFER",
+      "regime": "Regime II (Cardiac-Required / Non-Redundant)",
+      "delta_del": -0.025499999999999967,
+      "delta_add": -0.010699999999999987,
+      "lift_over_zeror": 0.11709999999999998
+    },
+    "integrity": {
+      "mean_l2_x_diff": 2480.1844,
+      "mean_bpm_grad_norm": 0.00119,
+      "pred_agreement_pct_seed0": 75.91,
+      "pred_agreement_kappa_seed0": 0.4888
+    }
+  },
+  {
+    "condition": "smarted_arousal_vs_rest",
+    "model": "ALON",
+    "n_samples": 1372,
+    "n_subjects": 26,
+    "n_classes": 2,
+    "cv_scheme": "5-fold StratifiedGroupKFold",
+    "n_seeds": 5,
+    "n_params": 23346,
+    "zero_r_acc": 0.7413,
+    "zero_r_macro_f1": 0.4257,
+    "metrics": {
+      "full": {
+        "accuracy": 0.6755,
+        "balanced_accuracy": 0.6113,
+        "macro_f1": 0.6027,
+        "qwk": 0.2084,
+        "ordinal_mae": 0.3245,
+        "majority_class_acc": 0.7413,
+        "spearman_rho": 0.2102,
+        "brier_score": 0.4434,
+        "ece": 0.0747
+      },
+      "BPM": {
+        "accuracy": 0.714,
+        "balanced_accuracy": 0.5025,
+        "macro_f1": 0.467,
+        "qwk": 0.0067,
+        "ordinal_mae": 0.286,
+        "majority_class_acc": 0.7413,
+        "spearman_rho": 0.0092,
+        "brier_score": 0.4529,
+        "ece": 0.1552
+      },
+      "noBPM": {
+        "accuracy": 0.6459,
+        "balanced_accuracy": 0.6062,
+        "macro_f1": 0.5881,
+        "qwk": 0.1871,
+        "ordinal_mae": 0.3541,
+        "majority_class_acc": 0.7413,
+        "spearman_rho": 0.1931,
+        "brier_score": 0.4435,
+        "ece": 0.0334
+      }
+    },
+    "seed_disp": {
+      "full": {
+        "acc_mean": 0.6755,
+        "acc_sd": 0.0061,
+        "f1_mean": 0.6014,
+        "f1_sd": 0.0147
+      },
+      "BPM": {
+        "acc_mean": 0.714,
+        "acc_sd": 0.0316,
+        "f1_mean": 0.4584,
+        "f1_sd": 0.0291
+      },
+      "noBPM": {
+        "acc_mean": 0.6459,
+        "acc_sd": 0.0116,
+        "f1_mean": 0.5872,
+        "f1_sd": 0.0074
+      }
+    },
+    "macro_f1_inference": {
+      "delta_del": 0.0147,
+      "delta_del_ci95": [
+        -0.0019,
+        0.0325
+      ],
+      "delta_add": 0.1358,
+      "delta_add_ci95": [
+        0.091,
+        0.1829
+      ],
+      "p_perm_del": 0.0958,
+      "p_perm_add": 0.0002,
+      "perm_mode": "monte_carlo_R=5000",
+      "tost_param_p": 0.1621,
+      "tost_boot_p": 0.0438,
+      "tost_ci90": [
+        0.0006,
+        0.0293
+      ],
+      "tost_equivalent": true,
+      "q_fdr_add": 0.0024
+    },
+    "acc_inference": {
+      "delta_del": 0.0296,
+      "delta_del_ci95": [
+        0.0094,
+        0.0524
+      ],
+      "tost_boot_p": 0.4665,
+      "tost_equivalent": false
+    },
+    "regime_classification": {
+      "bcri_gated": 0.10759027266028046,
+      "bcri_gate_status": "VALID",
+      "regime": "Regime III (Bimodal-Sufficient / Scalar-BPM Redundant)",
+      "delta_del": 0.014600000000000057,
+      "delta_add": 0.1357,
+      "lift_over_zeror": 0.177
+    },
+    "integrity": {
+      "mean_l2_x_diff": 2875.4946,
+      "mean_bpm_grad_norm": 0.00078,
+      "pred_agreement_pct_seed0": 86.15,
+      "pred_agreement_kappa_seed0": 0.7013
+    }
+  },
+  {
+    "condition": "exam_stress_stakes",
+    "model": "ALON",
+    "n_samples": 890,
+    "n_subjects": 10,
+    "n_classes": 2,
+    "cv_scheme": "True 10-fold LOSO",
+    "n_seeds": 3,
+    "n_params": 23049,
+    "zero_r_acc": 0.5438,
+    "zero_r_macro_f1": 0.3523,
+    "metrics": {
+      "full": {
+        "accuracy": 0.5708,
+        "balanced_accuracy": 0.5652,
+        "macro_f1": 0.5652,
+        "qwk": 0.131,
+        "ordinal_mae": 0.4292,
+        "majority_class_acc": 0.5438,
+        "spearman_rho": 0.1312,
+        "brier_score": 0.4941,
+        "ece": 0.0647
+      },
+      "BPM": {
+        "accuracy": 0.6015,
+        "balanced_accuracy": 0.5974,
+        "macro_f1": 0.5976,
+        "qwk": 0.1952,
+        "ordinal_mae": 0.3985,
+        "majority_class_acc": 0.5438,
+        "spearman_rho": 0.1953,
+        "brier_score": 0.4826,
+        "ece": 0.0488
+      },
+      "noBPM": {
+        "accuracy": 0.4517,
+        "balanced_accuracy": 0.4413,
+        "macro_f1": 0.4378,
+        "qwk": -0.1189,
+        "ordinal_mae": 0.5483,
+        "majority_class_acc": 0.5438,
+        "spearman_rho": -0.1201,
+        "brier_score": 0.5319,
+        "ece": 0.1046
+      }
+    },
+    "seed_disp": {
+      "full": {
+        "acc_mean": 0.5708,
+        "acc_sd": 0.021,
+        "f1_mean": 0.565,
+        "f1_sd": 0.0184
+      },
+      "BPM": {
+        "acc_mean": 0.6015,
+        "acc_sd": 0.0071,
+        "f1_mean": 0.5975,
+        "f1_sd": 0.0064
+      },
+      "noBPM": {
+        "acc_mean": 0.4517,
+        "acc_sd": 0.0159,
+        "f1_mean": 0.4341,
+        "f1_sd": 0.0144
+      }
+    },
+    "macro_f1_inference": {
+      "delta_del": 0.1275,
+      "delta_del_ci95": [
+        0.0655,
+        0.2043
+      ],
+      "delta_add": -0.0323,
+      "delta_add_ci95": [
+        -0.0823,
+        0.0136
+      ],
+      "p_perm_del": 0.002,
+      "p_perm_add": 0.8076,
+      "perm_mode": "exact_2^10=1024",
+      "tost_param_p": 0.9821,
+      "tost_boot_p": 0.9994,
+      "tost_ci90": [
+        0.0739,
+        0.1915
+      ],
+      "tost_equivalent": false,
+      "q_fdr_add": 0.8963
+    },
+    "acc_inference": {
+      "delta_del": 0.1191,
+      "delta_del_ci95": [
+        0.056,
+        0.2077
+      ],
+      "tost_boot_p": 0.9994,
+      "tost_equivalent": false
+    },
+    "regime_classification": {
+      "bcri_gated": null,
+      "bcri_gate_status": "GATED_NEGATIVE_TRANSFER",
+      "regime": "Regime II (Cardiac-Required / Non-Redundant)",
+      "delta_del": 0.1274,
+      "delta_add": -0.032399999999999984,
+      "lift_over_zeror": 0.24530000000000002
+    },
+    "integrity": {
+      "mean_l2_x_diff": 2237.4318,
+      "mean_bpm_grad_norm": 0.00204,
+      "pred_agreement_pct_seed0": 55.06,
+      "pred_agreement_kappa_seed0": 0.062
+    }
+  },
+  {
+    "condition": "drivedb_stress",
+    "model": "ALON",
+    "n_samples": 703,
+    "n_subjects": 11,
+    "n_classes": 3,
+    "cv_scheme": "True 11-fold LOSO",
+    "n_seeds": 3,
+    "n_params": 23115,
+    "zero_r_acc": 0.3841,
+    "zero_r_macro_f1": 0.185,
+    "metrics": {
+      "full": {
+        "accuracy": 0.4239,
+        "balanced_accuracy": 0.4011,
+        "macro_f1": 0.3982,
+        "qwk": 0.1802,
+        "ordinal_mae": 0.8032,
+        "majority_class_acc": 0.3841,
+        "spearman_rho": 0.1837,
+        "brier_score": 0.6573,
+        "ece": 0.0353
+      },
+      "BPM": {
+        "accuracy": 0.4097,
+        "balanced_accuracy": 0.3757,
+        "macro_f1": 0.3701,
+        "qwk": 0.1735,
+        "ordinal_mae": 0.8279,
+        "majority_class_acc": 0.3841,
+        "spearman_rho": 0.1727,
+        "brier_score": 0.6519,
+        "ece": 0.0707
+      },
+      "noBPM": {
+        "accuracy": 0.4149,
+        "balanced_accuracy": 0.3917,
+        "macro_f1": 0.3881,
+        "qwk": 0.1427,
+        "ordinal_mae": 0.8336,
+        "majority_class_acc": 0.3841,
+        "spearman_rho": 0.1478,
+        "brier_score": 0.6581,
+        "ece": 0.0222
+      }
+    },
+    "seed_disp": {
+      "full": {
+        "acc_mean": 0.4239,
+        "acc_sd": 0.007,
+        "f1_mean": 0.3957,
+        "f1_sd": 0.0066
+      },
+      "BPM": {
+        "acc_mean": 0.4097,
+        "acc_sd": 0.0263,
+        "f1_mean": 0.3625,
+        "f1_sd": 0.0112
+      },
+      "noBPM": {
+        "acc_mean": 0.4149,
+        "acc_sd": 0.0113,
+        "f1_mean": 0.3863,
+        "f1_sd": 0.0102
+      }
+    },
+    "macro_f1_inference": {
+      "delta_del": 0.0101,
+      "delta_del_ci95": [
+        -0.0216,
+        0.0371
+      ],
+      "delta_add": 0.0281,
+      "delta_add_ci95": [
+        0.0042,
+        0.0592
+      ],
+      "p_perm_del": 0.5664,
+      "p_perm_add": 0.0342,
+      "perm_mode": "exact_2^11=2048",
+      "tost_param_p": 0.1318,
+      "tost_boot_p": 0.0666,
+      "tost_ci90": [
+        -0.0173,
+        0.032
+      ],
+      "tost_equivalent": false,
+      "q_fdr_add": 0.1368
+    },
+    "acc_inference": {
+      "delta_del": 0.009,
+      "delta_del_ci95": [
+        -0.0162,
+        0.0386
+      ],
+      "tost_boot_p": 0.0786,
+      "tost_equivalent": false
+    },
+    "regime_classification": {
+      "bcri_gated": null,
+      "bcri_gate_status": "GATED_NEAR_ZERO_DENOM",
+      "regime": "Regime II (Cardiac-Required / Non-Redundant)",
+      "delta_del": 0.010099999999999998,
+      "delta_add": 0.028100000000000014,
+      "lift_over_zeror": 0.2132
+    },
+    "integrity": {
+      "mean_l2_x_diff": 1508.267,
+      "mean_bpm_grad_norm": 0.00267,
+      "pred_agreement_pct_seed0": 67.14,
+      "pred_agreement_kappa_seed0": 0.4994
+    }
+  }
+]

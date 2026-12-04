@@ -1,0 +1,18 @@
+# Raw third-party datasets (download read-only via analysis/download_*.py)
+data/
+
+# Intermediate caches, temporary downloads, checkpoints, and Python bytecode
+analysis/out/features/
+analysis/out/_tmp_downloads/
+analysis/out/_ckpt_10datasets.json
+analysis/__pycache__/
+__pycache__/
+*.pyc
+
+# Local manuscript drafts, third-party PDFs, and local workspace config
+paper/
+.agents/
+.licenses/
+PROJECT_CONTEXT.md
+AGENTS.md
+.env

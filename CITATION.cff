@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this software or benchmark suite, please cite the accompanying manuscript."
+title: "Is Heart Rate Ever Redundant? An Equivalence-Testing Audit of HRV and EDA Across Ten Affective Computing Datasets"
+type: software
+authors:
+  - family-names: "Al Fawwaz"
+    given-names: "Aisy"
+    affiliation: "Department of Bioengineering, Imperial College London, U.K.; Faculty of Science and Technology, Universitas Airlangga, Indonesia"
+repository-code: "https://github.com/aisyalfawwaz/cbat-hr-redundancy-audit"
+# doi: "<insert-after-zenodo-deposit>"
+license: MIT
+keywords:
+  - affective computing
+  - heart rate variability
+  - electrodermal activity
+  - cycle-length correction
+  - conditional feature ablation
+  - equivalence testing
+  - esports psychophysiology
+  - WESAD

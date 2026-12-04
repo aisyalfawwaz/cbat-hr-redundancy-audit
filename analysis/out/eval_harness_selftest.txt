@@ -1,0 +1,32 @@
+====================================================================================
+SYNTHETIC SELF-TEST ONLY (DO NOT CITE SYNTHETIC NUMBERS IN PAPER OR paper/facts.md)
+====================================================================================
+[PASS] Subject-disjointness guard caught leakage: Subject leakage detected (intentional_leak_test): overlapping subjects = ['S02']
+[PASS] Ablation integrity guard flagged zero-diff inputs: INTEGRITY_ERROR: X_full and X_noBPM are numerically identical (L2 diff == 0).
+[PASS] HR-corrected HRV helper: R^2(BPM | Ln_rMSSD, EDA)=0.867 -> after cvRMSSD=rMSSD/mean_RR^2: R^2=0.027
+[PASS] CSV loader round-trip verified (14580 synthetic rows).
+[INFO] Environment: Python 3.11.9, NumPy 2.4.6, SciPy 1.17.1, B=10000, folds_verified=36
+------------------------------------------------------------------------------------
+Synthetic 3-Regime Pipeline Check (Primary Metric = Accuracy, +/-delta = 0.05):
+  SYN_RegimeIII_Workload: Acc(full=0.6679, noBPM=0.6370, BPM=0.4346, ZeroR=0.3840) | MacroF1=0.6601, QWK=0.8656, MAE=0.3321, rho=0.8694, Brier=0.3536, ECE=0.3263
+    delta_del=+0.0309 (95% CI [+0.0235, +0.0383], 90% CI [+0.0247, +0.0370], p_perm_BH=0.0007, p_TOST_boot=0.0001, p_TOST_param=0.0002)
+    delta_add=+0.2333 (p_add_BH=0.0007) | BCRI_gated=0.1323 (VALID) -> Regime III (Bimodal-Sufficient / Scalar-BPM Redundant)
+    Integrity: L2=40.41, agree=93.09%, kappa=0.909
+  SYN_RegimeII_CardiacDom: Acc(full=0.7296, noBPM=0.5198, BPM=0.7080, ZeroR=0.3735) | MacroF1=0.7260, QWK=0.8926, MAE=0.2704, rho=0.8942, Brier=0.3013, ECE=0.3103
+    delta_del=+0.2099 (95% CI [+0.1852, +0.2395], 90% CI [+0.1889, +0.2340], p_perm_BH=0.0007, p_TOST_boot=1.0000, p_TOST_param=1.0000)
+    delta_add=+0.0216 (p_add_BH=0.1492) | BCRI_gated=None (GATED_NEAR_ZERO_DENOM) -> Regime II (Cardiac-Required / Non-Redundant)
+    Integrity: L2=39.62, agree=45.68%, kappa=0.293
+  SYN_RegimeI_Collapsed: Acc(full=0.3500, noBPM=0.3494, BPM=0.3389, ZeroR=0.3778) | MacroF1=0.1384, QWK=-0.0007, MAE=0.8988, rho=-0.0198, Brier=0.7473, ECE=0.0022
+    delta_del=+0.0006 (95% CI [-0.0167, +0.0179], 90% CI [-0.0142, +0.0154], p_perm_BH=1.0000, p_TOST_boot=0.0001, p_TOST_param=0.0001)
+    delta_add=+0.0111 (p_add_BH=0.1289) | BCRI_gated=None (GATED_COLLAPSED) -> Regime I (Construct/Resolution-Collapsed)
+    Integrity: L2=40.39, agree=78.64%, kappa=-0.018
+[PASS] All 3 synthetic regimes (Regime I / II / III) classified cleanly under Accuracy.
+------------------------------------------------------------------------------------
+Synthetic Macro-F1 Summary (Verify Multiplicity & Ordinal Sensitivity):
+  SYN_RegimeIII_Workload: MacroF1_full=0.6601 vs ZeroR_MacroF1=0.1110 | delta_del_F1=+0.0250, p_Holm=0.0039, q_BH=0.0029 -> Regime III (Bimodal-Sufficient / Scalar-BPM Redundant)
+  SYN_RegimeII_CardiacDom: MacroF1_full=0.7260 vs ZeroR_MacroF1=0.1088 | delta_del_F1=+0.2112, p_Holm=0.0015, q_BH=0.0015 -> Regime II (Cardiac-Required / Non-Redundant)
+  SYN_RegimeI_Collapsed: MacroF1_full=0.1384 vs ZeroR_MacroF1=0.1097 | delta_del_F1=-0.0025, p_Holm=0.8120, q_BH=0.8120 -> Regime I (Construct/Resolution-Collapsed)
+[PASS] All 3 synthetic regimes (Regime I / II / III) classified cleanly under Macro-F1.
+====================================================================================
+SELFTEST STATUS: ALL CHECKS PASSED (EXIT CODE 0)
+====================================================================================
