@@ -26,16 +26,16 @@ All raw datasets are downloaded strictly read-only into `data/raw/<dataset>/`:
 
 | Benchmark | Subjects | Primary Modality & Rate | Conditions Evaluated | Upstream Repository & License |
 |---|---:|---|---|---|
-| **Smerdov Esports** | 10 | 1 Hz Polar OH1/MAX30102 HR + 1 Hz GSR (pseudo-HRV) | Mental Load (5-cl), PvP vs. PvC, Performance (5-cl) | GitHub (`smerdov/eSports_Sensors_Dataset`, academic open research) |
+| **Smerdov Esports** | 10 | 1 Hz Polar OH1 HR (pseudo-RR) + 1 Hz resampled GSR (36 Hz raw) | Mental Load (5-cl), PvP vs. PvC, Performance (5-cl) | GitHub (`smerdov/eSports_Sensors_Dataset`, CC-BY 4.0) |
 | **CEPAV CS:GO** | 272–289 (300) | ECG HR & rMSSD + ICG + Finometer BP; no EDA | Challenge/Threat, Pre-Match Stress, Excitement | OSF (project `kgdsx`; file `6wxh3`; `https://osf.io/kgdsx/`, CC-BY 4.0) |
 | **CEAP-360VR** | 32 | Empatica E4 PPG IBI + 4 Hz EDA + 1 Hz HR | Valence (Binary), Arousal (Binary) | GitHub (`cwi-dis/CEAP-360VR-Dataset`, CC-BY-NC 4.0) |
-| **SMARTED** | 26 (16 Healthy + 10 PwPD) | Microsoft Band 2 RR + GSR + HR | Arousal vs. Rest, Valence (Binary) | Zenodo (`6900984`, CC-BY 4.0) |
+| **SMARTED** | 26 parsed of 27 archived (16 Healthy + 10 PwPD; excluding whitespace-delimited `p11`) | Microsoft Band 2 RR + GSR + HR | Arousal vs. Rest, Valence (Binary) | Zenodo (`6900984`, CC-BY 4.0) |
 | **Wearable Exam Stress** | 10 | Empatica E4 PPG IBI + 4 Hz EDA + 1 Hz HR | Exam Stakes (Final vs. Midterm) | PhysioNet (`wearable-exam-stress/1.0.0`, ODC-By 1.0) |
-| **DriveDB** | 11 sessions / 9 drivers | 15.5 Hz ECG-derived HR + GSR (deduplicated) | Driving Stress (Rest / Highway / City) | PhysioNet (`drivedb/1.0.0`, ODC-By 1.0) |
+| **DriveDB** | 11 marker-complete deduplicated sessions (from 18 records / 9-driver study) | 15.5 Hz frame-rate ECG-derived HR (pseudo-RR) + GSR (from multi-frequency WFDB archive) | Driving Stress (Rest / Highway / City) | PhysioNet (`drivedb/1.0.0`, ODC-By 1.0) |
 | **WESAD** | 15 | 700 Hz chest ECG + 700 Hz chest EDA | Stress vs. Baseline, Amusement vs. Baseline, 3-Class | UCI / Univ. Siegen archive (non-commercial academic research) |
 | **CASE** | 30 | 1000 Hz chest ECG + 1000 Hz GSR decimated to 4 Hz (`CASE_full.zip`) | High Arousal vs. Relaxed, Arousal, Valence (870) | Figshare (DOI: `10.6084/m9.figshare.8869157`, CC0 1.0) |
 | **EmoWear** | 48 QC / 47 paired | 250 Hz BH3 chest ECG + 4 Hz E4 EDA + wrist PPG (`signals-e4-ibi.csv`) | Arousal (4,973), Valence (4,973), Wrist-PPG control | Zenodo (DOI: `10.5281/zenodo.10407278`, CC-BY 4.0) |
-| **SWELL-KW** | 22 complete (25 enrolled; 20 rest-centered; 15 causal R1) | 1-min ECG HR, RMSSD & SCL (`D_Physiology_HR_HRV_SCL_final.csv`) | Stress vs. Neutral, 3-Class (962) | DANS (DOI: `10.17026/DANS-X55-69ZP`, DANS License) |
+| **SWELL-KW** | 22 complete (25 enrolled; 20 rest-centered; 15 causal R1) | 1-min ECG HR, RMSSD & SCL (`D_Physiology_HR_HRV_SCL_final.csv`) | Stress vs. Neutral, 3-Class (962) | DANS (DOI: `10.17026/DANS-X55-69ZP`, CC-BY-NC-SA 4.0) |
 
 ---
 
