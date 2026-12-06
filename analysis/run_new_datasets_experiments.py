@@ -190,15 +190,22 @@ def run_stage3_new(targets: list[str]) -> dict[str, Any]:
 def run_stage4_new(case_target: str) -> dict[str, Any]:
     base_json = json.loads((ef.FEAT_DIR / "new_causal_baselines.json").read_text(encoding="utf-8"))
 
-    # 1. Pitfall #1 (HR -> HRV R^2) & Pitfall #2 (Algebraic leakage R^2) across new conditions
+    # 1. Pitfall #1 (Forward Ridge R^2(BPM | HRV, EDA) matching run_experiments.py)
+    #    & Pitfall #2 (Unified algebraic leakage matching run_tabular_leakfree_audit.py)
+    from sklearn.ensemble import RandomForestRegressor
+
+    new_conds = ["case_high_arousal_vs_relaxed", "emowear_arousal", "emowear_arousal_wrist_ppg", "swell_stress_vs_neutral"]
+    fwd_rows = re.run_hr_coupling_audit(new_conds)
+    fwd_map = {(r["condition"], r["features"]): r["cv_r2_bpm"] for r in fwd_rows}
+
     coupling_rows = []
-    for cname in ["case_high_arousal_vs_relaxed", "emowear_arousal", "emowear_arousal_wrist_ppg", "swell_stress_vs_neutral"]:
+    for cname in new_conds:
         d = np.load(ef.FEAT_DIR / f"{cname}.npz", allow_pickle=False)
         X, y, s = d["X_tab"], d["y"], d["subjects"]
         bpm = X[:, 0]
         splits = list(StratifiedGroupKFold(n_splits=5).split(X, y, s))
 
-        # Pitfall 1: Ridge R^2(HR -> Ln rMSSD) vs R^2(HR -> Ln cvRMSSD)
+        # Auxiliary reverse diagnostic: Ridge R^2(HR -> Ln rMSSD) vs R^2(HR -> Ln cvRMSSD)
         p1 = {}
         for lbl, col_t in [("ln_rmssd", 5), ("ln_cvrmssd", 6)]:
             tgt = X[:, col_t]
@@ -209,27 +216,57 @@ def run_stage4_new(case_target: str) -> dict[str, Any]:
                 preds[te] = m.predict(sc.transform(X[te][:, [0, 1, 2]]))
             p1[lbl] = round(float(r2_score(tgt, preds)), 4)
 
-        # Pitfall 2: Algebraic reconstruction R^2(BPM | col5, col6) vs single HRV
+        # Canonical Pitfall #2 algebraic leakage audit (exact parity with run_tabular_leakfree_audit.py)
         diff = X[:, 5] - X[:, 6]
         bpm_alg = 60.0 / np.exp(np.clip(diff / 2.0, -5.0, 5.0))
         r2_alg = float(r2_score(bpm, bpm_alg))
-        preds_56 = np.zeros(len(bpm), dtype=np.float64)
-        preds_6 = np.zeros(len(bpm), dtype=np.float64)
-        for tr, te in splits:
-            preds_56[te] = LinearRegression().fit(X[tr][:, [5, 6]], bpm[tr]).predict(X[te][:, [5, 6]])
-            preds_6[te] = LinearRegression().fit(X[tr][:, [6]], bpm[tr]).predict(X[te][:, [6]])
+        r2_ols_56 = float(r2_score(bpm, LinearRegression().fit(X[:, [5, 6]], bpm).predict(X[:, [5, 6]])))
+
+        def _cv_r2(cols: list[int], mdl_fn, scale: bool = False) -> float:
+            yt, yp = [], []
+            for tr, te in splits:
+                Xtr, Xte = X[tr][:, cols], X[te][:, cols]
+                if scale:
+                    sc = StandardScaler()
+                    Xtr = sc.fit_transform(Xtr)
+                    Xte = sc.transform(Xte)
+                m = mdl_fn().fit(Xtr, bpm[tr])
+                yt.append(bpm[te])
+                yp.append(m.predict(Xte))
+            return float(r2_score(np.concatenate(yt), np.concatenate(yp)))
+
+        cv_lin_56 = _cv_r2([5, 6], lambda: LinearRegression())
+        cv_rf_56 = _cv_r2([5, 6], lambda: RandomForestRegressor(50, max_depth=8, random_state=42, n_jobs=-1))
+        cv_lin_c5 = _cv_r2([5], lambda: LinearRegression())
+        cv_lin_c6 = _cv_r2([6], lambda: LinearRegression())
+        cv_rf_13 = _cv_r2([5, 6, 7, 8, 9, 10, 11, 12], lambda: RandomForestRegressor(50, max_depth=8, random_state=42, n_jobs=-1), scale=True)
+        cv_rf_12 = _cv_r2([6, 7, 8, 9, 10, 11, 12], lambda: RandomForestRegressor(50, max_depth=8, random_state=42, n_jobs=-1), scale=True)
+        cv_lin_12 = _cv_r2([6, 7, 8, 9, 10, 11, 12], lambda: Ridge(alpha=1.0), scale=True)
+
+        fwd_rmssd = fwd_map[(cname, "Ln_rMSSD+EDA")]
+        fwd_cvrmssd = fwd_map[(cname, "Ln_cvRMSSD+EDA")]
 
         coupling_rows.append({
             "condition": cname,
             "n_samples": int(len(y)),
             "n_subjects": int(len(np.unique(s))),
+            "cv_r2_bpm_ln_rmssd_eda": fwd_rmssd,
+            "cv_r2_bpm_ln_cvrmssd_eda": fwd_cvrmssd,
+            "ols_r2_56": round(r2_ols_56, 4),
+            "cv_lin_r2_56": round(cv_lin_56, 4),
+            "cv_rf_r2_56": round(cv_rf_56, 4),
+            "r2_algebraic_exact_5_6": round(r2_alg, 4),
+            "r2_cv_linear_5_6": round(cv_lin_56, 4),
+            "cv_lin_r2_col5_rmssd": round(cv_lin_c5, 4),
+            "cv_lin_r2_col6_cvrmssd": round(cv_lin_c6, 4),
+            "r2_cv_linear_cvrmssd_only": round(cv_lin_c6, 4),
+            "cv_rf_r2_leaked13_noBPM": round(cv_rf_13, 4),
+            "cv_rf_r2_clean12_noBPM": round(cv_rf_12, 4),
+            "cv_lin_r2_clean12_noBPM": round(cv_lin_12, 4),
             "r2_hr_to_ln_rmssd": p1["ln_rmssd"],
             "r2_hr_to_ln_cvrmssd": p1["ln_cvrmssd"],
-            "r2_algebraic_exact_5_6": round(r2_alg, 4),
-            "r2_cv_linear_5_6": round(float(r2_score(bpm, preds_56)), 4),
-            "r2_cv_linear_cvrmssd_only": round(float(r2_score(bpm, preds_6)), 4),
         })
-        print(f"  [P1/P2] {cname}: HR->rMSSD={p1['ln_rmssd']:+.4f} -> cvRMSSD={p1['ln_cvrmssd']:+.4f} | AlgR2={r2_alg:.4f}", flush=True)
+        print(f"  [P1/P2] {cname}: BPM|HRV+EDA={fwd_rmssd:+.4f} -> {fwd_cvrmssd:+.4f} | AlgR2={r2_alg:.4f} | Clean12Lin={cv_lin_12:+.4f}", flush=True)
 
     # 2. Pitfall #3: CASE per-clip EDA vs subject-level prescaled EDA
     perclip_rows = []

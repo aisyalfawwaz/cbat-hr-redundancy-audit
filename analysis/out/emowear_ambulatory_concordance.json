@@ -1,0 +1,31 @@
+{
+  "n_valid_subjects": 48,
+  "n_skipped_subjects": 0,
+  "skipped": [],
+  "seated_video": {
+    "n_trials": 1776,
+    "mean_e4_ibi_coverage": 0.5884,
+    "hr_bpm_ecg_vs_ppg": {
+      "n": 1628,
+      "r": 0.8877,
+      "mae": 1.7452,
+      "bias": -0.0545
+    },
+    "ln_rmssd_ecg_vs_ppg": {
+      "n": 1628,
+      "r": 0.6638,
+      "mae": 0.4049,
+      "bias": 0.358
+    }
+  },
+  "ambulatory_walking": {
+    "n_trials": 1776,
+    "mean_e4_ibi_coverage": 0.0512,
+    "hr_bpm_ecg_vs_ppg": {
+      "n": 1776,
+      "r": 0.5055,
+      "mae": 16.2843,
+      "bias": -14.3327
+    }
+  }
+}

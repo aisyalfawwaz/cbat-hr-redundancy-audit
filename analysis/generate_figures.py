@@ -123,7 +123,7 @@ def plot_fig1_regime_landscape(
         for r in stage1_regimes
     ]
     handles.append(mpatches.Patch(facecolor="#009E73", alpha=0.18, label=r"TOST $\pm 0.03$ SESOI (0/22 III-R)"))
-    ax1.legend(handles=handles, loc="upper right", frameon=True, framealpha=0.95, fontsize=6.4)
+    ax1.legend(handles=handles, loc="lower right", bbox_to_anchor=(0.99, 0.085), frameon=True, framealpha=0.95, fontsize=6.4)
 
     # Panel (b): Multimodal Value-Added vs BalAcc Margin over Uniform Chance 1/K
     d_add = [r["macro_f1_inference"]["delta_add"] for r in combined]
@@ -236,19 +236,19 @@ def plot_fig2_hr_hrv_coupling(
             r2_std.append(next(r["cv_r2_bpm"] for r in r2_list if r["condition"] == c and r["features"] == "Ln_rMSSD+EDA"))
             r2_cv.append(next(r["cv_r2_bpm"] for r in r2_list if r["condition"] == c and r["features"] == "Ln_cvRMSSD+EDA"))
         else:
-            r2_std.append(new_r2_map[c]["r2_hr_to_ln_rmssd"])
-            r2_cv.append(new_r2_map[c]["r2_hr_to_ln_cvrmssd"])
+            r2_std.append(new_r2_map[c]["cv_r2_bpm_ln_rmssd_eda"])
+            r2_cv.append(new_r2_map[c]["cv_r2_bpm_ln_cvrmssd_eda"])
 
     ax1.barh(y - h / 2, r2_std, height=h, color="#D55E00", edgecolor="black", linewidth=0.42, label=r"Raw $\ln(\mathrm{rMSSD})$ (+EDA)")
-    ax1.barh(y + h / 2, r2_cv, height=h, color="#009E73", edgecolor="black", linewidth=0.42, label=r"Cycle-Corrected $\ln(\mathrm{cvRMSSD})$")
+    ax1.barh(y + h / 2, r2_cv, height=h, color="#009E73", edgecolor="black", linewidth=0.42, label=r"Cycle-Corrected $\ln(\mathrm{cvRMSSD})$ (+EDA)")
     ax1.axvline(0.0, color="#333333", linewidth=0.8)
     ax1.axhline(6.5, color="#888888", linestyle="-.", linewidth=0.75, alpha=0.7)
     ax1.set_yticks(y)
     ax1.set_yticklabels([lbl for _, lbl, _ in order], fontsize=7.5)
     ax1.invert_yaxis()
     ax1.set_xlim(-0.28, 0.88)
-    ax1.set_xlabel(r"Cross-Validated $R^2$ Predicting Scalar BPM")
-    ax1.set_title(r"(a) HR-HRV Cycle-Length Coupling Audit Across 10 Benchmarks")
+    ax1.set_xlabel(r"Cross-Validated $R^2(\mathrm{BPM} \mid \mathrm{HRV}, \mathrm{EDA})$")
+    ax1.set_title(r"(a) HR-HRV Cycle-Length Coupling Audit Across 9 HRV+EDA Benchmarks")
     ax1.grid(axis="x", linestyle=":", alpha=0.45)
     ax1.legend(loc="lower right", frameon=True, framealpha=0.95, fontsize=6.6)
 
@@ -536,11 +536,11 @@ def plot_figS2_ambulatory_and_calibration(
     b1 = ax1.bar(x1 - w1 / 2, seated_vals, width=w1, color="#0072B2", edgecolor="black", linewidth=0.45, label="Seated Video (n=1,776)")
     b2 = ax1.bar(x1 + w1 / 2, walk_vals, width=w1, color="#D55E00", edgecolor="black", linewidth=0.45, label="Ambulatory Walking (n=1,776)")
     for rect, raw_v in zip(b1, [sv["mean_e4_ibi_coverage"], sv["hr_bpm_ecg_vs_ppg"]["r"], sv["hr_bpm_ecg_vs_ppg"]["mae"]]):
-        txt = f"{raw_v + 1e-9:.2f}" if raw_v > 1.0 else f"{raw_v + 1e-9:.3f}"
-        ax1.text(rect.get_x() + rect.get_width() / 2, rect.get_height() + 0.025, txt, ha="center", va="bottom", fontsize=6.6)
+        txt = f"{raw_v + 1e-9:.2f} BPM" if raw_v > 1.0 else f"{raw_v + 1e-9:.3f}"
+        ax1.text(rect.get_x() + rect.get_width() / 2, rect.get_height() + 0.025, txt, ha="center", va="bottom", fontsize=6.4)
     for rect, raw_v in zip(b2, [wk["mean_e4_ibi_coverage"], wk["hr_bpm_ecg_vs_ppg"]["r"], wk["hr_bpm_ecg_vs_ppg"]["mae"]]):
-        txt = f"{raw_v + 1e-9:.2f}" if raw_v > 1.0 else f"{raw_v + 1e-9:.3f}"
-        ax1.text(rect.get_x() + rect.get_width() / 2, rect.get_height() + 0.025, txt, ha="center", va="bottom", fontsize=6.6)
+        txt = f"{raw_v + 1e-9:.2f} BPM" if raw_v > 1.0 else f"{raw_v + 1e-9:.3f}"
+        ax1.text(rect.get_x() + rect.get_width() / 2, rect.get_height() + 0.025, txt, ha="center", va="bottom", fontsize=6.4)
 
     ax1.set_xticks(x1)
     ax1.set_xticklabels(metrics_lbl, fontsize=7.0)
@@ -611,7 +611,10 @@ def main() -> None:
     d10 = json.loads((OUT_DIR / "results_10datasets.json").read_text(encoding="utf-8"))
     rv4 = json.loads((OUT_DIR / "results_regime_v4_10ds.json").read_text(encoding="utf-8"))
     r9_ctrl = json.loads((OUT_DIR / "results_reviewer9_controls.json").read_text(encoding="utf-8"))
-    conc = json.loads((OUT_DIR / "features" / "emowear_ambulatory_concordance.json").read_text(encoding="utf-8"))
+    conc_path = OUT_DIR / "emowear_ambulatory_concordance.json"
+    if not conc_path.exists():
+        conc_path = OUT_DIR / "features" / "emowear_ambulatory_concordance.json"
+    conc = json.loads(conc_path.read_text(encoding="utf-8"))
 
     plot_fig1_regime_landscape(all_cond, wesad["stage1_wesad"], d10["stage1_new_7"], rv4["stage1_22_conditions"])
     plot_fig2_hr_hrv_coupling(controls, wesad, baselines, audit_v2, audit_v3, d10, rv4, r9_ctrl)

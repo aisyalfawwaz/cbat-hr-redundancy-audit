@@ -67,11 +67,11 @@ python analysis/run_causal_and_power_audit.py
 # 7. Audit v3: Algebraic leakage R^2 verification & clean 12-feature (Ln cvRMSSD) tabular re-run
 python analysis/run_tabular_leakfree_audit.py
 
-# 8. Extract & evaluate 10-dataset expansion (CASE, EmoWear, SWELL-KW), strict pre-task causal baselines, and v3 regime reclassification
+# 8. Reclassify v3 regimes, then extract & evaluate 10-dataset expansion (CASE, EmoWear, SWELL-KW) and strict pre-task causal baselines
+python analysis/run_regime_v3_reclass.py
 python analysis/extract_new_datasets.py
 python analysis/run_new_datasets_experiments.py
 python analysis/run_reviewer9_controls.py
-python analysis/run_regime_v3_reclass.py
 
 # 9. Regenerate publication PDF/PNG figures
 python analysis/generate_figures.py
