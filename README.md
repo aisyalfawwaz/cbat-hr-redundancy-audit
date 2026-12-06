@@ -41,13 +41,16 @@ All raw datasets are downloaded strictly read-only into `data/raw/<dataset>/`:
 
 ## 3. End-to-End Reproduction Commands
 
+> **Quick-Start Verification (No Raw Downloads Needed):** All frozen aggregate summary JSONs (`analysis/out/*.json`, including `emowear_ambulatory_concordance.json`) are bundled in this repository. Reviewers can immediately run `python analysis/ieee_taffc_eval.py --selftest`, `python analysis/run_regime_v3_reclass.py`, and `python analysis/generate_figures.py` out of the box to verify the statistical harness, regime reclassification, and all five publication PDF/PNG figures.
+
 ```bash
 # 1. Verify evaluation & statistical self-test harness
 python analysis/ieee_taffc_eval.py --selftest
 
-# 2. Download all 10 open-access datasets read-only into data/raw/
+# 2. Download all 10 open-access datasets read-only into data/raw/ and inspect manifests
 python analysis/download_datasets.py
 python analysis/download_new_datasets.py
+python analysis/inspect_datasets.py
 
 # 3. Extract standardized UST features & run Stage 1-4 benchmarks (Datasets 1-6)
 python analysis/extract_features.py

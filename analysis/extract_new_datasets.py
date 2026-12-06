@@ -1,7 +1,7 @@
 """Leak-free, deterministic feature extraction for 3 additional cited benchmarks:
   8. CASE (N=30 healthy adults, 1000 Hz ECG + 1000 Hz GSR, Figshare CC0)
   9. EmoWear (N=48 healthy adults, 250 Hz chest ECG + 4 Hz E4 EDA + E4 PPG, Zenodo CC-BY-4.0)
- 10. SWELL-KW (N=22 complete knowledge workers, minute-level ECG HR/RMSSD + SCL, DANS CC-BY)
+ 10. SWELL-KW (N=22 complete knowledge workers, minute-level ECG HR/RMSSD + SCL, DANS CC-BY-NC-SA 4.0)
 
 Reuses extract_features.py and extract_wesad.py strictly read-only from data/raw/
 and writes new condition .npz archives + summaries to analysis/out/features/
@@ -26,6 +26,7 @@ import extract_wesad as ew
 
 ROOT = ef.ROOT
 RAW_DIR = ef.RAW_DIR
+OUT_DIR = ROOT / "analysis" / "out"
 FEAT_DIR = ef.FEAT_DIR
 
 
@@ -466,7 +467,9 @@ def extract_emowear() -> dict[str, Any]:
             "hr_bpm_ecg_vs_ppg": _pair_stats(hr_pairs_walk),
         },
     }
-    (FEAT_DIR / "emowear_ambulatory_concordance.json").write_text(json.dumps(conc_summary, indent=2), encoding="utf-8")
+    conc_json = json.dumps(conc_summary, indent=2)
+    (FEAT_DIR / "emowear_ambulatory_concordance.json").write_text(conc_json, encoding="utf-8")
+    (OUT_DIR / "emowear_ambulatory_concordance.json").write_text(conc_json, encoding="utf-8")
     print(f"  [EmoWear Concordance] Seated cov={conc_summary['seated_video']['mean_e4_ibi_coverage']:.3f}, r_HR={conc_summary['seated_video']['hr_bpm_ecg_vs_ppg']['r']} | Walk cov={conc_summary['ambulatory_walking']['mean_e4_ibi_coverage']:.3f}, r_HR={conc_summary['ambulatory_walking']['hr_bpm_ecg_vs_ppg']['r']}", flush=True)
 
     return {

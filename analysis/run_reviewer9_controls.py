@@ -1,8 +1,8 @@
 """Reviewer-2 Round-9 follow-up controls (Table F17):
   - F17a: Strictly pre-task causal resting-baseline calibration across CASE (N=30),
-          EmoWear (N=47), and SWELL-KW (N=15, R1-only, True 15-fold LOSO) — 13 runs.
+          EmoWear (N=47), and SWELL-KW (N=15, R1-only, True 15-fold LOSO), totaling 13 runs.
   - F17b: Neural [6, 4] Ln cvRMSSD parity sensitivity on smarted_arousal_vs_rest
-          for GMU, CNN-BiLSTM, and MM-Transformer (S=5, 5-fold SGKF) — 3 runs,
+          for GMU, CNN-BiLSTM, and MM-Transformer (S=5, 5-fold SGKF), totaling 3 runs,
           plus 56-test Stage-2 BH-FDR sensitivity check substituting GMU (Ln cvRMSSD).
 
 Reads strictly read-only from data/raw/ and existing .npz archives in memory,

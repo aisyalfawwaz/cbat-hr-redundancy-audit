@@ -211,7 +211,7 @@ def plot_fig2_hr_hrv_coupling(
 ) -> None:
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.2, 4.9), gridspec_kw={"width_ratios": [1.18, 1.05]})
 
-    # Panel (a): Cross-validated R^2(BPM | HRV, EDA) across all 10 benchmarks
+    # Panel (a): Forward cross-validated R^2(BPM | HRV, EDA) across all 9 HRV+EDA benchmarks (CEPAV lacks EDA)
     r2_list = list(controls["hr_hrv_r2_coupling"]) + list(wesad["stage4_wesad"]["r2_coupling"])
     new_r2_map = {r["condition"]: r for r in rv4["stage4_coupling_algebraic"]}
 

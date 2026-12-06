@@ -36,7 +36,7 @@ def _bateman_kernel(fs: float, tau1: float = 0.7, tau2: float = 2.0, dur_s: floa
 
 
 def deconvolve_eda_cvx(eda: np.ndarray, fs: float, target_fs: float = 4.0) -> tuple[np.ndarray, np.ndarray, float]:
-    """Convex non-negative Bateman + spline deconvolution (Greco et al. 2016 style).
+    """Convex non-negative Bateman + trigonometric drift deconvolution (cvxEDA-inspired; Greco et al. 2016).
 
     Runs strictly on a single recording/trial (never across subjects).
     Returns (phasic_4hz, tonic_4hz, target_fs).
