@@ -6,9 +6,11 @@ authors:
   - family-names: "Al Fawwaz"
     given-names: "Aisy"
     affiliation: "Department of Bioengineering, Imperial College London, London, U.K."
+    orcid: "https://orcid.org/0009-0005-6134-8726"
   - family-names: "Chai"
     given-names: "Rifai"
     affiliation: "School of Engineering, Swinburne University of Technology, Melbourne, VIC 3122, Australia"
+    orcid: "https://orcid.org/0000-0002-1922-7024"
 repository-code: "https://github.com/aisyalfawwaz/cbat-hr-redundancy-audit"
 # doi: "<insert-after-zenodo-deposit>"
 license: MIT
