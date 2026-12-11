@@ -126,7 +126,7 @@ def compute_hrv_from_rr_ms(rr_ms: np.ndarray) -> tuple[float, float, float, floa
     frac = len(valid) / max(len(rr), 1)
     if len(valid) < 4:
         return np.nan, np.nan, np.nan, frac
-    # Ectopic / artifact beat filter: reject >25% beat-to-beat jumps for RMSSD
+    # Ectopic / artifact beat filter: reject >30% beat-to-beat jumps for RMSSD
     diffs = np.diff(valid)
     keep = np.abs(diffs) <= 0.30 * np.maximum(valid[:-1], 1.0)
     clean_diffs = diffs[keep]

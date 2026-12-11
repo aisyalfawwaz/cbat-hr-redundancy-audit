@@ -41,7 +41,7 @@ All raw datasets are downloaded strictly read-only into `data/raw/<dataset>/`:
 
 ## 3. End-to-End Reproduction Commands
 
-> **Quick-Start Verification (No Raw Downloads Needed):** All frozen aggregate summary JSONs (`analysis/out/*.json`, including `emowear_ambulatory_concordance.json`) are bundled in this repository. Reviewers can immediately run `python analysis/ieee_taffc_eval.py --selftest`, `python analysis/run_regime_v3_reclass.py`, and `python analysis/generate_figures.py` out of the box to verify the statistical harness, regime reclassification, and all five publication PDF/PNG figures.
+> **Quick-Start Verification (No Raw Downloads Needed):** All frozen aggregate summary JSONs (`analysis/out/*.json`, including `emowear_ambulatory_concordance.json`, `results_hsic_bpm_control.json`, and `results_stage1_rf_consensus.json`) are bundled in this repository. Reviewers can immediately run `python analysis/ieee_taffc_eval.py --selftest`, `python analysis/run_regime_v3_reclass.py`, and `python analysis/generate_figures.py` out of the box to verify the statistical harness, regime reclassification, and all six SciencePlots IEEE PDF/PNG figures (including the standalone graphical abstract `fig0_graphical_abstract`).
 
 ```bash
 # 1. Verify evaluation & statistical self-test harness
@@ -76,7 +76,11 @@ python analysis/extract_new_datasets.py
 python analysis/run_new_datasets_experiments.py
 python analysis/run_reviewer9_controls.py
 
-# 9. Regenerate publication PDF/PNG figures
+# 9. Final verification controls: 22-condition unpenalized BPM-only HSIC audit & leak-free ln(cvRMSSD) RandomForest consensus (+ S=5 CASE valence replication)
+python analysis/run_hsic_bpm_control.py
+python analysis/run_stage1_rf_consensus.py
+
+# 10. Regenerate all six SciencePlots IEEE Transactions PDF/PNG figures
 python analysis/generate_figures.py
 ```
 

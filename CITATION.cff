@@ -5,7 +5,10 @@ type: software
 authors:
   - family-names: "Al Fawwaz"
     given-names: "Aisy"
-    affiliation: "Department of Bioengineering, Imperial College London, U.K."
+    affiliation: "Department of Bioengineering, Imperial College London, London, U.K."
+  - family-names: "Chai"
+    given-names: "Rifai"
+    affiliation: "School of Engineering, Swinburne University of Technology, Melbourne, VIC 3122, Australia"
 repository-code: "https://github.com/aisyalfawwaz/cbat-hr-redundancy-audit"
 # doi: "<insert-after-zenodo-deposit>"
 license: MIT

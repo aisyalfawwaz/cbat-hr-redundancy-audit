@@ -385,7 +385,7 @@ def train_torch_fold(
             if model_name == "ALON":
                 logits, z, s_logits, bpm_p = model(xb, grl_lambda=0.25)
                 loss = F.cross_entropy(logits, yb, weight=cw)
-                if flags.get("use_hsic", True):
+                if flags.get("use_hsic", True) and not (flags.get("disable_hsic_in_bpm", False) and cbat_mode == "BPM"):
                     loss = loss + 0.10 * rbf_hsic(z, bpm_p)
                 if flags.get("use_adv", True) and len(uniq_tr_s) > 1:
                     loss = loss + 0.10 * F.cross_entropy(s_logits, sb)
