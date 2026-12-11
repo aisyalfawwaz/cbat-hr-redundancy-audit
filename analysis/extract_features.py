@@ -1,8 +1,4 @@
-"""Leak-free, deterministic feature extraction across 6 open-access benchmarks.
-
-Reads strictly read-only from data/raw/ and writes standardized window-level
-datasets (.npz + summary JSON) to analysis/out/features/.
-"""
+"""Feature extraction for Smerdov, CEPAV, CEAP-360VR, SMARTED, Exam Stress, and DriveDB."""
 
 from __future__ import annotations
 

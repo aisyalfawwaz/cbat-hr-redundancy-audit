@@ -1,14 +1,4 @@
-"""Unified GPU/CPU CBAT Stages 1-4 evaluation for CASE, EmoWear, and SWELL-KW.
-
-Strictly preserves existing 7-dataset frozen JSONs and .npz archives.
-Uses leak-free 12-feature (Ln cvRMSSD) tabular vectors via run_tabular_leakfree_audit.eval_tab_12,
-symmetric a-priori Disc(full)/Disc(BPM) 6-regime classification via run_causal_and_power_audit.classify_apriori_regime_v3,
-and unified 22-condition Stage-1 & 56-test Stage-2 BH-FDR multiplicity adjustments.
-
-Writes verified outputs to:
-  - analysis/out/results_10datasets.json
-  - analysis/out/results_regime_v4_10ds.json
-"""
+"""CBAT Stages 1-4 evaluation for CASE, EmoWear, and SWELL-KW and unified 10-dataset summary."""
 
 from __future__ import annotations
 
@@ -35,16 +25,16 @@ sys.path.insert(0, str(ROOT / "analysis"))
 
 import extract_features as ef  # noqa: E402
 import ieee_taffc_eval as ev  # noqa: E402
-import run_causal_and_power_audit as rca  # noqa: E402
+import run_regime_and_power as rca  # noqa: E402
 import run_experiments as re  # noqa: E402
-import run_reviewer_controls as rrc  # noqa: E402
-import run_tabular_leakfree_audit as rtla  # noqa: E402
+import run_confound_controls as rrc  # noqa: E402
+import run_tabular_controls as rtla  # noqa: E402
 
 OUT_DIR = ROOT / "analysis" / "out"
 
 
-def _summarize_v3(row: dict[str, Any], q_add: float | None = None, q_tost: float | None = None) -> dict[str, Any]:
-    res = rca.classify_apriori_regime_v3(row, q_add_fdr=q_add, tost_p_adj=q_tost, sesoi=0.03)
+def _summarize(row: dict[str, Any], q_add: float | None = None, q_tost: float | None = None) -> dict[str, Any]:
+    res = rca.classify_regime(row, q_add_fdr=q_add, tost_p_adj=q_tost, sesoi=0.03)
     inf = row["macro_f1_inference"]
     lo, hi = [float(x) for x in inf["tost_ci90"]]
     n_subj = max(int(row.get("n_subjects", 10)), 2)
@@ -86,10 +76,10 @@ def _summarize_v3(row: dict[str, Any], q_add: float | None = None, q_tost: float
         "tost_pass_002": bool((lo > -0.02) and (hi < 0.02)),
         "tost_pass_003": res["tost_pass_sesoi"],
         "tost_pass_005": bool((lo > -0.05) and (hi < 0.05)),
-        "disc_full": res["apriori_discriminative"],
-        "disc_bpm": res["bpm_discriminative"],
+        "disc_full": res["disc_full"],
+        "disc_bpm": res["disc_bpm"],
         "bpm_interference_flag": res["bpm_interference_flag"],
-        "regime_v3": res["apriori_regime_v3"],
+        "regime": res["regime"],
     }
 
 
@@ -113,10 +103,10 @@ def run_stage1_new_7() -> list[dict[str, Any]]:
         print(f"--- [Stage 1 New] {cond} | ALON (S={len(seeds)}) ---", flush=True)
         res = re.evaluate_cbat_condition(cond, "ALON", seeds=seeds)
         rows.append(res)
-        s = _summarize_v3(res)
+        s = _summarize(res)
         print(
             f"  ({time.time()-t0:.1f}s) F1={s['f1_full']:.4f}/{s['f1_bpm']:.4f}/{s['f1_nobpm']:.4f} "
-            f"d_add={s['delta_add']:+.4f} d_del={s['delta_del']:+.4f} TOST={s['tost_boot_p']:.4f} -> {s['regime_v3']}",
+            f"d_add={s['delta_add']:+.4f} d_del={s['delta_del']:+.4f} TOST={s['tost_boot_p']:.4f} -> {s['regime']}",
             flush=True,
         )
     return rows
@@ -328,10 +318,10 @@ def run_stage4_new(case_target: str) -> dict[str, Any]:
                 else:
                     r = rca.evaluate_cbat_with_fold_transform(tag, Xa, Xta, ya, sa, mname, seeds=seeds_u)
                 cal_rows.append(r)
-                s = _summarize_v3(r)
-                print(f"  [Calib] {tag:34s} | {mname:12s}: F1={s['f1_full']:.4f}/{s['f1_bpm']:.4f}/{s['f1_nobpm']:.4f} d_del={s['delta_del']:+.4f} -> {s['regime_v3']}", flush=True)
+                s = _summarize(r)
+                print(f"  [Calib] {tag:34s} | {mname:12s}: F1={s['f1_full']:.4f}/{s['f1_bpm']:.4f}/{s['f1_nobpm']:.4f} d_del={s['delta_del']:+.4f} -> {s['regime']}", flush=True)
 
-    # 4. Pitfall #4b: EmoWear Wrist PPG CBAT comparison (chest ECG vs wrist PPG on identical N=47)
+    # 4. EmoWear Wrist PPG CBAT comparison (chest ECG vs wrist PPG on identical N=47)
     wrist_rows = []
     dw = np.load(ef.FEAT_DIR / "emowear_arousal_wrist_ppg.npz", allow_pickle=False)
     for mname in ["ALON", "GMU", "RandomForest", "XGBoost"]:
@@ -340,8 +330,8 @@ def run_stage4_new(case_target: str) -> dict[str, Any]:
         else:
             r = re.evaluate_cbat_condition("emowear_arousal_wrist_ppg", mname, seeds=re.SEEDS[:3])
         wrist_rows.append(r)
-        s = _summarize_v3(r)
-        print(f"  [Wrist-PPG] emowear_arousal_wrist_ppg | {mname:12s}: F1={s['f1_full']:.4f}/{s['f1_bpm']:.4f}/{s['f1_nobpm']:.4f} d_del={s['delta_del']:+.4f} -> {s['regime_v3']}", flush=True)
+        s = _summarize(r)
+        print(f"  [Wrist-PPG] emowear_arousal_wrist_ppg | {mname:12s}: F1={s['f1_full']:.4f}/{s['f1_bpm']:.4f}/{s['f1_nobpm']:.4f} d_del={s['delta_del']:+.4f} -> {s['regime']}", flush=True)
 
     return {
         "coupling_and_algebraic_audit": coupling_rows,
@@ -387,24 +377,23 @@ def main() -> None:
     }
     (OUT_DIR / "results_10datasets.json").write_text(json.dumps(out_raw, indent=2), encoding="utf-8")
 
-    # Build unified 10-dataset Regime v3 (22-condition Stage-1 & 56-test Stage-2) summary
+    # Build unified 10-dataset (22-condition Stage-1 & 56-test Stage-2) summary
     st1_12 = json.loads((OUT_DIR / "results_all_conditions.json").read_text(encoding="utf-8"))
     wes = json.loads((OUT_DIR / "results_wesad.json").read_text(encoding="utf-8"))
-    reg_v3 = json.loads((OUT_DIR / "results_regime_v3.json").read_text(encoding="utf-8"))
 
     all22_raw = list(st1_12) + list(wes["stage1_wesad"]) + list(st1_new)
     assert len(all22_raw) == 22, f"Expected 22 Stage-1 conditions, got {len(all22_raw)}"
     q22 = ev.benjamini_hochberg([float(r["macro_f1_inference"]["p_perm_add"]) for r in all22_raw])
-    st1_22 = [_summarize_v3(r, q_add=q) for r, q in zip(all22_raw, q22)]
-    st1_counts_22 = dict(Counter(_short(r["regime_v3"]) for r in st1_22))
+    st1_22 = [_summarize(r, q_add=q) for r, q in zip(all22_raw, q22)]
+    st1_counts_22 = dict(Counter(_short(r["regime"]) for r in st1_22))
 
     # Merge Stage 2 (35 prior non-Zero-R + 21 new non-Zero-R = 56 runs)
     base = json.loads((OUT_DIR / "results_baselines.json").read_text(encoding="utf-8"))
-    v3_tab = json.loads((OUT_DIR / "results_audit_v3_tabular.json").read_text(encoding="utf-8"))
+    tab12 = json.loads((OUT_DIR / "results_tabular_12feat.json").read_text(encoding="utf-8"))
     tab_set = {"SVM-RBF", "RandomForest", "XGBoost"}
     raw_s2_prior = [r for r in (list(base) + list(wes["stage2_wesad"])) if r["model"] not in tab_set and r["model"] != "Zero-R"]
-    by_key_prior = {(r["condition"], r["model"]): r for r in list(v3_tab["stage2_tabular_cvrmssd12"]) + raw_s2_prior}
-    prior_35 = [by_key_prior[(m["condition"], m["model"])] for m in v3_tab["stage2_multiplicity_35_v3"]]
+    by_key_prior = {(r["condition"], r["model"]): r for r in list(tab12["stage2_tabular_cvrmssd12"]) + raw_s2_prior}
+    prior_35 = [by_key_prior[(m["condition"], m["model"])] for m in tab12["stage2_multiplicity_35"]]
     new_21 = [r for r in st2_new if r["model"] != "Zero-R"]
     all56_raw = prior_35 + new_21
     assert len(all56_raw) == 56, f"Expected 56 non-Zero-R Stage-2 runs, got {len(all56_raw)}"
@@ -413,39 +402,38 @@ def main() -> None:
     q56_tost = ev.benjamini_hochberg([float(r["macro_f1_inference"]["tost_boot_p"]) for r in all56_raw])
     st2_56 = []
     for r, qa, qt in zip(all56_raw, q56_add, q56_tost):
-        u = _summarize_v3(r, q_add=float(r["macro_f1_inference"]["p_perm_add"]), q_tost=float(r["macro_f1_inference"]["tost_boot_p"]))
-        f = _summarize_v3(r, q_add=qa, q_tost=qt)
-        u["regime_v3_unadj"] = u.pop("regime_v3")
-        u["regime_v3_fdr56"] = f["regime_v3"]
+        u = _summarize(r, q_add=float(r["macro_f1_inference"]["p_perm_add"]), q_tost=float(r["macro_f1_inference"]["tost_boot_p"]))
+        f = _summarize(r, q_add=qa, q_tost=qt)
+        u["regime_unadj"] = u.pop("regime")
+        u["regime_fdr56"] = f["regime"]
         u["q_add_56"] = round(float(qa), 4)
         u["q_tost_56"] = round(float(qt), 4)
         st2_56.append(u)
-    st2_56_counts = dict(Counter(_short(r["regime_v3_fdr56"]) for r in st2_56))
+    st2_56_counts = dict(Counter(_short(r["regime_fdr56"]) for r in st2_56))
 
-    # Stage 4 summaries under symmetric Regime v3
-    st4_cal = [_summarize_v3(r) for r in st4_new["calibration_controls"]]
-    st4_perclip = [_summarize_v3(r) for r in st4_new["case_perclip_eda"]]
-    st4_wrist = [_summarize_v3(r) for r in st4_new["emowear_wrist_ppg"]]
+    st4_cal = [_summarize(r) for r in st4_new["calibration_controls"]]
+    st4_perclip = [_summarize(r) for r in st4_new["case_perclip_eda"]]
+    st4_wrist = [_summarize(r) for r in st4_new["emowear_wrist_ppg"]]
 
-    unified_v4 = {
+    unified = {
         "elapsed_s": out_raw["elapsed_s"],
         "stage1_22_conditions": st1_22,
         "stage1_22_counts": st1_counts_22,
         "stage2_56_runs": st2_56,
         "stage2_56_fdr_counts": st2_56_counts,
-        "stage2_new_21_rows_with_zeror": [_summarize_v3(r) for r in st2_new],
+        "stage2_new_21_rows_with_zeror": [_summarize(r) for r in st2_new],
         "stage3_new_interactions": st3_new["interaction_contrasts"],
         "stage4_coupling_algebraic": st4_new["coupling_and_algebraic_audit"],
         "stage4_case_perclip_eda": st4_perclip,
         "stage4_calibration_controls": st4_cal,
         "stage4_emowear_wrist_ppg": st4_wrist,
     }
-    (OUT_DIR / "results_regime_v4_10ds.json").write_text(json.dumps(unified_v4, indent=2), encoding="utf-8")
+    (OUT_DIR / "results_10ds_summary.json").write_text(json.dumps(unified, indent=2), encoding="utf-8")
 
     print("\n============================================================", flush=True)
     print(f"22-Condition Stage-1 Regime Counts: {st1_counts_22}", flush=True)
     print(f"56-Test Stage-2 BH-FDR Counts:      {st2_56_counts}", flush=True)
-    print(f"[DONE] Saved results_10datasets.json & results_regime_v4_10ds.json ({out_raw['elapsed_s']}s)", flush=True)
+    print(f"[DONE] Saved results_10datasets.json & results_10ds_summary.json ({out_raw['elapsed_s']}s)", flush=True)
 
 
 if __name__ == "__main__":

@@ -1,10 +1,4 @@
-"""Audit v2: 6-Regime reclassification, Stage-1 power/MDE, Stage-2 35-test BH-FDR,
-SMARTED baseline Welch TOST, SVM-RBF subj-z parity, and WESAD strictly causal
-5-min resting-baseline calibration (Control E1 centering & Control E2 causal z-score).
-
-Reads strictly read-only from data/raw/ and frozen analysis/out/*.json.
-Writes verified results to analysis/out/results_audit_v2.json.
-"""
+"""Six-regime CBAT classifier, Stage-1 TOST power/MDE analysis, and causal WESAD calibration controls."""
 
 from __future__ import annotations
 
@@ -26,100 +20,28 @@ import extract_features as ef  # noqa: E402
 import extract_wesad as ew  # noqa: E402
 import ieee_taffc_eval as ev  # noqa: E402
 import run_experiments as re  # noqa: E402
-import run_followup_controls as rfc  # noqa: E402
-import run_reviewer_controls as rrc  # noqa: E402
+import run_subgroup_controls as rfc  # noqa: E402
+import run_confound_controls as rrc  # noqa: E402
 
 
-# ---------------------------------------------------------------------------
-# 1. Six-Regime A-Priori Classifier (Separates II-R Required vs. II-U Inconclusive)
-# ---------------------------------------------------------------------------
+# Six-regime CBAT classifier (Gate 3 II-R evaluated before Gate 4 I)
 
-def classify_apriori_regime_v2(
+def classify_regime(
     row: dict[str, Any],
     q_add_fdr: float | None = None,
     tost_p_adj: float | None = None,
     sesoi: float = 0.03,
 ) -> dict[str, Any]:
-    """Strictly a-priori 6-regime classifier separating Regime II-R from Regime II-U.
+    """Classify a CBAT condition using symmetric Disc(full)/Disc(BPM) gates.
 
-    Gate (prevalence-invariant):
-      1. BalAcc_full > (1 / K) + 0.03
-      2. QWK_full >= 0.05
-      3. F1_full - F1_ZeroR > 0.03
-
-    Conditional on passing the gate (at SESOI delta = 0.03):
-      - Regime III  : delta_add > +0.03 AND q_add < 0.05 AND TOST pass (q_tost < 0.05, 90% CI inside [-delta, +delta])
-      - Regime I    : F1_BPM - F1_ZeroR > 0.03 AND |delta_add| <= 0.03
-      - Regime II-R : delta_del > +0.03 AND p_perm_del < 0.05 (verified cardiac-required)
-      - Regime II-I : delta_del < -0.03 AND p_perm_del < 0.05 (BPM-interference)
-      - Regime II-U : discriminative, equivalence inconclusive (CI spans +/-0.03 without significant loss/gain)
-    """
-    m_full = row["metrics"]["full"]
-    m_bpm = row["metrics"]["BPM"]
-    n_classes = int(row.get("n_classes", 2))
-    zr_f1 = float(row["zero_r_macro_f1"])
-    inf = row["macro_f1_inference"]
-
-    bal_acc = float(m_full["balanced_accuracy"])
-    qwk_full = float(m_full["qwk"])
-    f1_full = float(m_full["macro_f1"])
-    f1_bpm = float(m_bpm["macro_f1"])
-
-    chance_floor = 1.0 / float(max(n_classes, 2))
-    lift_f1 = f1_full - zr_f1
-    discriminative = (bal_acc > chance_floor + sesoi) and (qwk_full >= 0.05) and (lift_f1 > sesoi)
-
-    delta_del = float(inf["delta_del"])
-    delta_add = float(inf["delta_add"])
-    p_del = float(inf["p_perm_del"])
-    q_add = float(q_add_fdr if q_add_fdr is not None else inf.get("q_fdr_add", inf["p_perm_add"]))
-    ci90_lo, ci90_hi = [float(x) for x in inf["tost_ci90"]]
-    p_tost_use = float(tost_p_adj if tost_p_adj is not None else inf["tost_boot_p"])
-    tost_at_sesoi = bool((ci90_lo > -sesoi) and (ci90_hi < sesoi) and (p_tost_use < 0.05 if abs(sesoi - 0.03) < 1e-9 else True))
-
-    if not discriminative:
-        label = "Regime II-C (Near-Chance / Signal Floor)"
-    elif (delta_add > sesoi) and (q_add < 0.05) and tost_at_sesoi:
-        label = "Regime III (Bimodal-Sufficient / Scalar-BPM Redundant)"
-    elif (f1_bpm - zr_f1 > sesoi) and (abs(delta_add) <= sesoi):
-        label = "Regime I (BPM-Dominant / Multimodal Null Gain)"
-    elif (delta_del > sesoi) and (p_del < 0.05):
-        label = "Regime II-R (Discriminative Cardiac-Required)"
-    elif (delta_del < -sesoi) and (p_del < 0.05):
-        label = "Regime II-I (BPM-Interference)"
-    else:
-        label = "Regime II-U (Discriminative, Equivalence Inconclusive)"
-
-    return {
-        "apriori_discriminative": bool(discriminative),
-        "apriori_regime": label,
-        "balacc_margin_over_chance": round(bal_acc - chance_floor, 4),
-        "f1_lift_over_zeror": round(lift_f1, 4),
-        "qwk_full": round(qwk_full, 4),
-        "tost_pass_sesoi": bool(tost_at_sesoi),
-    }
-
-
-def classify_apriori_regime_v3(
-    row: dict[str, Any],
-    q_add_fdr: float | None = None,
-    tost_p_adj: float | None = None,
-    sesoi: float = 0.03,
-) -> dict[str, Any]:
-    """Symmetric BPM-only gated 6-regime classifier separating Regime III-R vs. III-N.
-
-    Symmetric Discriminative Gate Disc(m) for m in {full, BPM}:
-      BalAcc_m > (1 / K) + 0.03  AND  QWK_m >= 0.05  AND  (F1_m - F1_ZeroR) > 0.03
-
-    Ordered cascade (Version 5):
-      1. not Disc(full)                                  -> Regime II-C (Near-Chance / Signal Floor)
-      2. delta_add > +0.03 AND q_add < 0.05 AND TOST pass:
-           Disc(BPM) == True                             -> Regime III-R (True Scalar-BPM Redundancy)
-           Disc(BPM) == False                            -> Regime III-N (BPM Non-Contributory / Bimodal-Only)
-      3. Disc(BPM) AND |delta_add| <= 0.03               -> Regime I (BPM-Dominant / Multimodal Null Gain)
-      4. delta_del > +0.03 AND p_perm_del < 0.05         -> Regime II-R (Discriminative Cardiac-Required)
-      5. Else                                            -> Regime II-U (Discriminative, Equivalence Inconclusive)
-         (records bpm_interference_flag = delta_del < -0.03 and p_del < 0.05 cleanly)
+    Gate order (at SESOI delta = 0.03):
+      1. not Disc(full)                                -> Regime II-C (Near-Chance / Signal Floor)
+      2. delta_add > delta, q_add < 0.05, TOST pass:
+           Disc(BPM) == True                           -> Regime III-R (True HR Redundancy)
+           Disc(BPM) == False                          -> Regime III-N (HR Non-Contributory)
+      3. delta_del > delta and p_perm_del < 0.05       -> Regime II-R (HR-Required)
+      4. Disc(BPM) and |delta_add| <= delta            -> Regime I (HR-Dominant)
+      5. Else                                          -> Regime II-U (Inconclusive)
     """
     m_full = row["metrics"]["full"]
     m_bpm = row["metrics"]["BPM"]
@@ -154,25 +76,25 @@ def classify_apriori_regime_v3(
         label = "Regime II-C (Near-Chance / Signal Floor)"
     elif (delta_add > sesoi) and (q_add < 0.05) and tost_at_sesoi:
         if disc_bpm:
-            label = "Regime III-R (True Scalar-BPM Redundancy)"
+            label = "Regime III-R (True HR Redundancy)"
         else:
-            label = "Regime III-N (BPM Non-Contributory / Bimodal-Only)"
-    elif disc_bpm and (abs(delta_add) <= sesoi):
-        label = "Regime I (BPM-Dominant / Multimodal Null Gain)"
+            label = "Regime III-N (HR Non-Contributory)"
     elif (delta_del > sesoi) and (p_del < 0.05):
-        label = "Regime II-R (Discriminative Cardiac-Required)"
+        label = "Regime II-R (HR-Required)"
+    elif disc_bpm and (abs(delta_add) <= sesoi):
+        label = "Regime I (HR-Dominant)"
     else:
-        label = "Regime II-U (Discriminative, Equivalence Inconclusive)"
+        label = "Regime II-U (Inconclusive)"
 
     return {
-        "apriori_discriminative": bool(disc_full),
-        "bpm_discriminative": bool(disc_bpm),
+        "disc_full": bool(disc_full),
+        "disc_bpm": bool(disc_bpm),
         "balacc_full": round(bal_full, 4),
         "balacc_bpm": round(bal_bpm, 4),
         "balacc_nobpm": round(float(row["metrics"]["noBPM"]["balanced_accuracy"]), 4),
         "qwk_bpm": round(qwk_bpm, 4),
         "f1_lift_bpm": round(lift_bpm, 4),
-        "apriori_regime_v3": label,
+        "regime": label,
         "bpm_interference_flag": bpm_interference,
         "tost_pass_sesoi": bool(tost_at_sesoi),
     }
@@ -199,8 +121,8 @@ def compute_stage1_power_and_reclass() -> tuple[list[dict[str, Any]], dict[str, 
         pwr_05 = max(0.0, 2.0 * float(stats.norm.cdf(0.05 / max(se_boot, 1e-9) - tcrit)) - 1.0)
         mde_80 = (tcrit + float(stats.norm.ppf(0.90))) * se_boot
 
-        ap = classify_apriori_regime_v2(r, q_add_fdr=float(q_val), sesoi=0.03)
-        counts[ap["apriori_regime"]] = counts.get(ap["apriori_regime"], 0) + 1
+        ap = classify_regime(r, q_add_fdr=float(q_val), sesoi=0.03)
+        counts[ap["regime"]] = counts.get(ap["regime"], 0) + 1
         rows.append({
             "condition": r["condition"],
             "n_subjects": n_subj,
@@ -236,8 +158,8 @@ def compute_stage2_multiplicity_35() -> list[dict[str, Any]]:
 
     out = []
     for r, qa, qt in zip(s2_all, q_adds, q_tosts):
-        ap_unadj = classify_apriori_regime_v2(r, sesoi=0.03)
-        ap_fdr35 = classify_apriori_regime_v2(r, q_add_fdr=float(qa), tost_p_adj=float(qt), sesoi=0.03)
+        ap_unadj = classify_regime(r, sesoi=0.03)
+        ap_fdr35 = classify_regime(r, q_add_fdr=float(qa), tost_p_adj=float(qt), sesoi=0.03)
         inf = r["macro_f1_inference"]
         out.append({
             "condition": r["condition"],
@@ -250,8 +172,8 @@ def compute_stage2_multiplicity_35() -> list[dict[str, Any]]:
             "p_perm_del": float(inf["p_perm_del"]),
             "tost_boot_p": float(inf["tost_boot_p"]),
             "q_tost_35": round(float(qt), 4),
-            "regime_unadjusted": ap_unadj["apriori_regime"],
-            "regime_fdr35": ap_fdr35["apriori_regime"],
+            "regime_unadjusted": ap_unadj["regime"],
+            "regime_fdr35": ap_fdr35["regime"],
         })
     return out
 
@@ -669,13 +591,13 @@ def run_control_e_causal_wesad_and_svm_parity() -> dict[str, Any]:
         for mname in ["ALON", "RandomForest", "XGBoost", "SVM-RBF"]:
             t0 = time.time()
             res = evaluate_cbat_with_fold_transform(cname, Xs_c, Xt_c, y, subj, mname, seeds=re.SEEDS)
-            res["apriori_v2"] = classify_apriori_regime_v2(res)
+            res["regime_summary"] = classify_regime(res)
             e1_rows.append(res)
             print(
-                f"  [Control E1 | {cname} | {mname:12s}] ({time.time()-t0:.1f}s) "
+                f"  [Causal Center | {cname} | {mname:12s}] ({time.time()-t0:.1f}s) "
                 f"F1={res['metrics']['full']['macro_f1']:.4f}/{res['metrics']['BPM']['macro_f1']:.4f}/{res['metrics']['noBPM']['macro_f1']:.4f} "
                 f"d_del={res['macro_f1_inference']['delta_del']:+.4f} CI={res['macro_f1_inference']['delta_del_ci95']} "
-                f"Reg={res['apriori_v2']['apriori_regime']}",
+                f"Reg={res['regime_summary']['regime']}",
                 flush=True,
             )
 
@@ -709,13 +631,13 @@ def run_control_e_causal_wesad_and_svm_parity() -> dict[str, Any]:
             "wesad_stress_causal_rest_z", Xs_c, Xt_c, y, subj, mname,
             seeds=re.SEEDS, fold_transform=_causal_z_fold_transform,
         )
-        res["apriori_v2"] = classify_apriori_regime_v2(res)
+        res["regime_summary"] = classify_regime(res)
         e2_rows.append(res)
         print(
-            f"  [Control E2 | causal_rest_z | {mname:12s}] ({time.time()-t0:.1f}s) "
+            f"  [Causal Z | causal_rest_z | {mname:12s}] ({time.time()-t0:.1f}s) "
             f"F1={res['metrics']['full']['macro_f1']:.4f}/{res['metrics']['BPM']['macro_f1']:.4f}/{res['metrics']['noBPM']['macro_f1']:.4f} "
             f"d_del={res['macro_f1_inference']['delta_del']:+.4f} CI={res['macro_f1_inference']['delta_del_ci95']} "
-            f"Reg={res['apriori_v2']['apriori_regime']}",
+            f"Reg={res['regime_summary']['regime']}",
             flush=True,
         )
 
@@ -725,12 +647,12 @@ def run_control_e_causal_wesad_and_svm_parity() -> dict[str, Any]:
         d = np.load(ef.FEAT_DIR / f"{base_cond}.npz", allow_pickle=False)
         Xs_z, Xt_z = rrc.within_subject_zscore(d["X_seq"], d["X_tab"], d["subjects"])
         res = evaluate_cbat_with_fold_transform(f"{base_cond}_subj_z", Xs_z, Xt_z, d["y"], d["subjects"], "SVM-RBF", seeds=re.SEEDS)
-        res["apriori_v2"] = classify_apriori_regime_v2(res)
+        res["regime_summary"] = classify_regime(res)
         svm_subjz_rows.append(res)
         print(
             f"  [Parity SVM-RBF | {base_cond}_subj_z] F1={res['metrics']['full']['macro_f1']:.4f}/"
             f"{res['metrics']['BPM']['macro_f1']:.4f}/{res['metrics']['noBPM']['macro_f1']:.4f} "
-            f"d_del={res['macro_f1_inference']['delta_del']:+.4f} Reg={res['apriori_v2']['apriori_regime']}",
+            f"d_del={res['macro_f1_inference']['delta_del']:+.4f} Reg={res['regime_summary']['regime']}",
             flush=True,
         )
 
@@ -744,7 +666,7 @@ def run_control_e_causal_wesad_and_svm_parity() -> dict[str, Any]:
 
 def main() -> None:
     t0 = time.time()
-    print(f"Running Audit v2 on DEVICE={re.DEVICE}", flush=True)
+    print(f"Running regime, power, and causal WESAD controls on DEVICE={re.DEVICE}", flush=True)
     st1_rows, st1_counts = compute_stage1_power_and_reclass()
     print(f"[Stage-1 6-Regime Counts] {st1_counts}", flush=True)
 
@@ -754,8 +676,7 @@ def main() -> None:
 
     ctrl_e = run_control_e_causal_wesad_and_svm_parity()
 
-    # Also reclassify prior Control A/B/Stage-4 subj_z rows with v2 regime classifier
-    rrc_data = json.loads((re.OUT_DIR / "results_reviewer_controls.json").read_text(encoding="utf-8"))
+    rrc_data = json.loads((re.OUT_DIR / "results_confound_controls.json").read_text(encoding="utf-8"))
     rw_data = json.loads((re.OUT_DIR / "results_wesad.json").read_text(encoding="utf-8"))
     prior_reclass = []
     for row in (
@@ -766,21 +687,21 @@ def main() -> None:
         prior_reclass.append({
             "condition": row["condition"],
             "model": row["model"],
-            **classify_apriori_regime_v2(row, sesoi=0.03),
+            **classify_regime(row, sesoi=0.03),
         })
 
     out = {
         "elapsed_s": round(time.time() - t0, 2),
-        "stage1_power_mde_and_v2": st1_rows,
-        "stage1_v2_counts": st1_counts,
+        "stage1_power_mde": st1_rows,
+        "stage1_regime_counts": st1_counts,
         "stage2_multiplicity_35": st2_mult,
         "smarted_baseline_tost": smarted_tost,
-        "control_e_causal_wesad_and_svm_parity": ctrl_e,
-        "prior_controls_v2_reclass": prior_reclass,
+        "causal_wesad_and_svm_parity": ctrl_e,
+        "prior_controls_regime": prior_reclass,
     }
-    out_path = re.OUT_DIR / "results_audit_v2.json"
+    out_path = re.OUT_DIR / "results_regime_power.json"
     out_path.write_text(json.dumps(out, indent=2), encoding="utf-8")
-    print(f"\n[DONE] Saved Audit v2 -> {out_path} in {out['elapsed_s']}s", flush=True)
+    print(f"\n[DONE] Saved regime & power results -> {out_path} in {out['elapsed_s']}s", flush=True)
 
 
 if __name__ == "__main__":

@@ -1,40 +1,11 @@
 #!/usr/bin/env python3
-"""
-IEEE TAFFC Statistical Evaluation & CBAT Diagnostic Harness
-===========================================================
+"""Statistical evaluation and CBAT diagnostic harness.
 
-Plug-and-play evaluation script for the three-regime autonomic workload / affect
-benchmark and Conditional BPM Ablation Test (CBAT) under ALON and baselines.
-
-Verified dependencies: Python 3.11 stdlib + NumPy + SciPy (no pandas/sklearn required).
-
-Key Capabilities:
-  1. Subject-disjointness assertions across train/test splits.
-  2. Imbalanced & ordinal classification metrics:
-       Accuracy, Balanced Accuracy, Macro-F1, Quadratic Weighted Kappa (QWK),
-       Ordinal MAE, Spearman rho, Majority-Class (Zero-R) accuracy,
-       Multi-class Brier score, and Expected Calibration Error (ECE).
-  3. Paired contrasts:
-       delta_del = M_full - M_noBPM  (redundancy / deletion test)
-       delta_add = M_full - M_BPM    (multimodal added-value test)
-  4. Subject-clustered statistical inference:
-       - Subject-clustered bootstrap 95% (and 90% TOST) CIs (default B = 10,000)
-       - Exact (N_subj <= 12) or Monte-Carlo paired subject sign-flip permutation tests
-       - Parametric paired-t TOST & subject-bootstrap TOST equivalence testing (+/- delta)
-       - Holm-Bonferroni FWER and Benjamini-Hochberg FDR multiplicity adjustments
-  5. Gated descriptive BCRI + automated Regime I / II / III classification.
-  6. Ablation integrity diagnostics (X_full vs X_noBPM L2 norm, prediction agreement %,
-     Cohen's kappa, zero-variance/tie red flags) and HR-corrected HRV helpers
-     (cvRMSSD = rMSSD / mean_RR**2, ln_cvRMSSD, and R^2(BPM | bimodal features)).
-
-CSV Input Schema (--input <path.csv>):
-  Required columns:
-    condition, model, fold, subject_id, config, y_true, y_pred
-    where config in {"full", "noBPM", "BPM"} (case-insensitive normalized).
-  Optional columns:
-    seed           (int/str, default "0")
-    train_subjects (semicolon/pipe-separated subject IDs for fold leakage assertion)
-    prob_0 .. prob_{K-1} (predicted class probabilities for Brier / ECE)
+Implements subject-disjointness checks, imbalanced/ordinal metrics (Macro-F1,
+Balanced Accuracy, QWK, Brier, ECE), paired CBAT contrasts (delta_del, delta_add),
+subject-clustered bootstrap and permutation tests, parametric and bootstrap TOST
+equivalence testing, BH-FDR / Holm multiplicity adjustments, and HR-corrected HRV
+utilities. Run with --selftest for unit verification.
 """
 
 from __future__ import annotations

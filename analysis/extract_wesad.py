@@ -1,12 +1,4 @@
-"""Leak-free, deterministic feature extraction for WESAD (7th benchmark: N=15 healthy adults).
-
-Reads strictly read-only from data/raw/wesad/ and extracts 700 Hz chest ECG -> R-peaks
-(true beat-to-beat RR intervals) and 700 Hz chest EDA -> convex Bateman cvxEDA deconvolution
-with within-subject baseline-preserving scaling (strictly label-free).
-
-Writes standardized window-level .npz archives + summary JSON to analysis/out/features/.
-Does NOT touch any existing 6-dataset .npz files.
-"""
+"""Feature extraction for WESAD (700 Hz chest ECG and EDA)."""
 
 from __future__ import annotations
 

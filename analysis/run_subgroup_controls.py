@@ -1,11 +1,4 @@
-"""Bounded Reviewer-2 follow-up controls on smarted_arousal_vs_rest.
-
-Writes strictly to analysis/out/results_followup.json without modifying existing
-Stage 1-4 outputs or data/raw/.
-  1. W4a: Stage-3 internal ALON ablations (wo_GATv2, wo_HSIC, wo_Adv) on smarted_arousal_vs_rest (S=5).
-  2. W5a: SMARTED cohort subgroup stratification (Healthy AG+YG vs. PwPD, True N-fold LOSO, S=5).
-  3. W4b: Multi-seed Ln cvRMSSD CBAT + TOST equivalence on ALON and RandomForest (S=5).
-"""
+"""SMARTED subgroup stratification, ALON component ablations, and ln(cvRMSSD) sensitivity controls."""
 
 from __future__ import annotations
 
@@ -250,7 +243,7 @@ def evaluate_cbat_arrays(
 
 def main() -> None:
     t0 = time.time()
-    print(f"Running Reviewer-2 follow-up controls on DEVICE={re.DEVICE}", flush=True)
+    print(f"Running SMARTED subgroup and ablation controls on DEVICE={re.DEVICE}", flush=True)
 
     # Load existing ALON_Full baseline for smarted_arousal_vs_rest if present
     baselines = json.loads((re.OUT_DIR / "results_baselines.json").read_text(encoding="utf-8"))
@@ -266,7 +259,7 @@ def main() -> None:
     smarted_ablations = [smarted_alon_full]
     for aname, flags in ablation_configs:
         t_a = time.time()
-        print(f"--- [W4a] smarted_arousal_vs_rest | {aname} (S=5) ---", flush=True)
+        print(f"--- [Ablation] smarted_arousal_vs_rest | {aname} (S=5) ---", flush=True)
         res = re.evaluate_cbat_condition("smarted_arousal_vs_rest", "ALON", seeds=re.SEEDS, alon_flags=flags)
         res["ablation_variant"] = aname
         smarted_ablations.append(res)
@@ -290,7 +283,7 @@ def main() -> None:
         cnt1 = int((y_sg == 1).sum())
         for mname in ["ALON", "RandomForest", "XGBoost"]:
             t_s = time.time()
-            print(f"--- [W5a] {sg_name} ({len(np.unique(sub_sg))} subj, N={len(y_sg)}) | {mname} (S=5) ---", flush=True)
+            print(f"--- [Subgroup] {sg_name} ({len(np.unique(sub_sg))} subj, N={len(y_sg)}) | {mname} (S=5) ---", flush=True)
             res = evaluate_cbat_arrays(sg_name, Xs_sg, Xt_sg, y_sg, sub_sg, mname, seeds=re.SEEDS)
             res["subgroup"] = sg_name
             res["class_counts"] = {"0": cnt0, "1": cnt1}
@@ -315,7 +308,7 @@ def main() -> None:
     cvrmssd_cbat = []
     for mname in ["ALON", "RandomForest"]:
         t_c = time.time()
-        print(f"--- [W4b] smarted_arousal_vs_rest Ln_cvRMSSD | {mname} (S=5) ---", flush=True)
+        print(f"--- [cvRMSSD] smarted_arousal_vs_rest Ln_cvRMSSD | {mname} (S=5) ---", flush=True)
         res = evaluate_cbat_arrays("smarted_arousal_vs_rest_cvrmssd", X_seq_cv, X_tab_cv, y, subjects, mname, seeds=re.SEEDS)
         res["hrv_definition"] = "Ln_cvRMSSD"
         cvrmssd_cbat.append(res)
@@ -331,7 +324,7 @@ def main() -> None:
         "smarted_subgroup_stratification": subgroups,
         "smarted_cv_rmssd_cbat": cvrmssd_cbat,
     }
-    p_out = re.OUT_DIR / "results_followup.json"
+    p_out = re.OUT_DIR / "results_subgroup_controls.json"
     p_out.write_text(json.dumps(out, indent=2), encoding="utf-8")
     print(f"\n[SAVED] {p_out} in {time.time()-t0:.1f}s", flush=True)
 

@@ -1,12 +1,4 @@
-"""Leak-free, deterministic feature extraction for 3 additional cited benchmarks:
-  8. CASE (N=30 healthy adults, 1000 Hz ECG + 1000 Hz GSR, Figshare CC0)
-  9. EmoWear (N=48 healthy adults, 250 Hz chest ECG + 4 Hz E4 EDA + E4 PPG, Zenodo CC-BY-4.0)
- 10. SWELL-KW (N=22 complete knowledge workers, minute-level ECG HR/RMSSD + SCL, DANS CC-BY-NC-SA 4.0)
-
-Reuses extract_features.py and extract_wesad.py strictly read-only from data/raw/
-and writes new condition .npz archives + summaries to analysis/out/features/
-WITHOUT modifying any existing 7-dataset .npz archives.
-"""
+"""Feature extraction for CASE, EmoWear, and SWELL-KW."""
 
 from __future__ import annotations
 

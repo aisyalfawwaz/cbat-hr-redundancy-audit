@@ -1,9 +1,4 @@
-"""Stage-1 cross-model consensus audit: leak-free 12-feature ln(cvRMSSD) RandomForest across all 22 conditions.
-
-Reuses the 8 already-frozen 5-seed leak-free Stage-2 RandomForest runs (exact protocol parity) and computes
-the remaining 14 Stage-1 conditions (S=3 seeds, matching Stage-1 secondary seed count), then applies unified
-22-test BH-FDR and the re-ordered six-regime cascade (Gate 3 II-R before Gate 4 I).
-"""
+"""Stage-1 cross-model consensus: leak-free 12-feature ln(cvRMSSD) RandomForest across all 22 conditions."""
 from __future__ import annotations
 
 import json
@@ -50,9 +45,9 @@ STAGE1_ORDER = [
 ]
 
 
-def load_frozen_stage2_rf(rv4: dict) -> dict[str, dict]:
+def load_cached_stage2_rf(summary: dict) -> dict[str, dict]:
     out = {}
-    for r in rv4["stage2_56_runs"]:
+    for r in summary["stage2_56_runs"]:
         if r["model"] == "RandomForest":
             out[r["condition"]] = {
                 "condition": r["condition"],
@@ -306,9 +301,9 @@ def run_case_valence_s5_replication() -> dict[str, dict]:
 
 def main() -> None:
     t0 = time.time()
-    rv4 = json.loads((OUT_DIR / "results_regime_v4_10ds.json").read_text(encoding="utf-8"))
-    zr_map = {r["condition"]: float(r["zero_r_macro_f1"]) for r in rv4["stage1_22_conditions"]}
-    frozen = load_frozen_stage2_rf(rv4)
+    summary = json.loads((OUT_DIR / "results_10ds_summary.json").read_text(encoding="utf-8"))
+    zr_map = {r["condition"]: float(r["zero_r_macro_f1"]) for r in summary["stage1_22_conditions"]}
+    frozen = load_cached_stage2_rf(summary)
 
     rows = []
     for cond, ns in STAGE1_ORDER:

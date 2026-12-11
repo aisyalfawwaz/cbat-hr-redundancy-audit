@@ -1,14 +1,4 @@
-"""Reviewer-2 methodological & confound control suite.
-
-Computes strictly read-only from existing raw/extracted data without mutating any
-frozen 6-dataset artifacts:
-  Control A: Exam Stress subject-level (cross-session EDA baseline-preserving) normalization
-  Control B: SMARTED Healthy vs PwPD baseline HR/HRV audit + within-subject z-scored controls
-  Control C: Direct paired interaction contrasts (Delta-Delta_del & Delta-F1_full) for ALON ablations
-  Control D: Strictly a-priori Regime classification + SESOI margin sensitivity (+/-0.02, 0.03, 0.05)
-
-Writes verified output JSON to analysis/out/results_reviewer_controls.json.
-"""
+"""Preprocessing, cohort baseline, paired-interaction, and SESOI sensitivity controls."""
 
 from __future__ import annotations
 
@@ -26,7 +16,7 @@ import extract_features as ef
 import extract_wesad as ew
 import ieee_taffc_eval as ev
 import run_experiments as re
-import run_followup_controls as rfc
+import run_subgroup_controls as rfc
 
 
 # ---------------------------------------------------------------------------
@@ -467,7 +457,7 @@ def run_control_d_apriori_stage1() -> list[dict[str, Any]]:
 
 def main() -> None:
     t0 = time.time()
-    print(f"Running Reviewer-2 Control Suite on DEVICE={re.DEVICE}", flush=True)
+    print(f"Running confound and sensitivity controls on DEVICE={re.DEVICE}", flush=True)
     ctrl_d = run_control_d_apriori_stage1()
     ctrl_a = run_control_a_exam_stress()
     ctrl_b = run_control_b_smarted()
@@ -480,9 +470,9 @@ def main() -> None:
         "smarted_parkinson_and_baseline_controls": ctrl_b,
         "alon_paired_interaction_contrasts": ctrl_c,
     }
-    out_path = re.OUT_DIR / "results_reviewer_controls.json"
+    out_path = re.OUT_DIR / "results_confound_controls.json"
     out_path.write_text(json.dumps(out, indent=2), encoding="utf-8")
-    print(f"\n[DONE] Reviewer controls saved -> {out_path} in {out['elapsed_s']}s", flush=True)
+    print(f"\n[DONE] Saved confound controls -> {out_path} in {out['elapsed_s']}s", flush=True)
 
 
 if __name__ == "__main__":

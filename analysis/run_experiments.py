@@ -1,8 +1,4 @@
-"""End-to-end leak-free CBAT training, multi-seed benchmarking, controls, and statistical engine.
-
-Imports verification, ordinal/imbalanced metrics, TOST equivalence, and FDR helpers
-directly from analysis/ieee_taffc_eval.py.
-"""
+"""Core CBAT training, cross-architecture benchmarking, and ablation engine."""
 
 from __future__ import annotations
 
@@ -53,7 +49,7 @@ def apply_cbat_mask_seq(X: np.ndarray, mode: str) -> np.ndarray:
 
 
 def apply_cbat_mask_tab(X: np.ndarray, mode: str) -> np.ndarray:
-    """Mask 12-feat leak-free [0..4=BPM, 5..6=HRV, 7..11=EDA] or legacy 13-feat [0..4=BPM, 5..7=HRV, 8..12=EDA] tabular vectors."""
+    """Mask 12-feature [0..4=BPM, 5..6=HRV, 7..11=EDA] or 13-feature [0..4=BPM, 5..7=HRV, 8..12=EDA] tabular vectors."""
     out = X.copy()
     if mode == "full":
         return out

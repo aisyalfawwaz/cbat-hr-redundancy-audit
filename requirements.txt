@@ -1,5 +1,4 @@
-# Verified Python dependencies used to produce all results and figures.
-# Tested on Windows 11 (Python 3.11.9, NVIDIA GeForce GTX 1650 CUDA 12.1).
+# Core Python dependencies (tested on Python 3.11.9, PyTorch CUDA 12.1 / CPU)
 --extra-index-url https://download.pytorch.org/whl/cu121
 torch==2.5.1+cu121
 numpy==2.4.6
@@ -8,7 +7,3 @@ scikit-learn==1.9.1
 xgboost==3.2.0
 pandas==3.1.2
 wfdb==5.15.0
-matplotlib==3.11.2
-SciencePlots==2.2.2
-openpyxl==3.1.5
-httpx>=0.27.0

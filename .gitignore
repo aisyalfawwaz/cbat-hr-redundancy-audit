@@ -1,15 +1,20 @@
-# Raw third-party datasets (download read-only via analysis/download_*.py)
+# Raw datasets and generated experiment outputs
 data/
+analysis/out/
 
-# Intermediate caches, temporary downloads, checkpoints, and Python bytecode
-analysis/out/features/
-analysis/out/_tmp_downloads/
-analysis/out/_ckpt_10datasets.json
+# Local helper and plotting scripts (not required to run core experiments)
+analysis/generate_figures.py
+analysis/inspect_datasets.py
+analysis/download_*.py
+analysis/*_reclass.py
+analysis/.gitkeep
+
+# Python bytecode
 analysis/__pycache__/
 __pycache__/
 *.pyc
 
-# Local manuscript drafts, third-party PDFs, and local workspace config
+# Local manuscript drafts and workspace files
 paper/
 .agents/
 .licenses/

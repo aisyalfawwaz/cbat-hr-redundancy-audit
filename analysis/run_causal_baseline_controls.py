@@ -1,14 +1,4 @@
-"""Reviewer-2 Round-9 follow-up controls (Table F17):
-  - F17a: Strictly pre-task causal resting-baseline calibration across CASE (N=30),
-          EmoWear (N=47), and SWELL-KW (N=15, R1-only, True 15-fold LOSO), totaling 13 runs.
-  - F17b: Neural [6, 4] Ln cvRMSSD parity sensitivity on smarted_arousal_vs_rest
-          for GMU, CNN-BiLSTM, and MM-Transformer (S=5, 5-fold SGKF), totaling 3 runs,
-          plus 56-test Stage-2 BH-FDR sensitivity check substituting GMU (Ln cvRMSSD).
-
-Reads strictly read-only from data/raw/ and existing .npz archives in memory,
-NEVER overwrites any existing .npz or Stage 1-4 JSON files, and writes strictly to:
-  analysis/out/results_reviewer9_controls.json
-"""
+"""Pre-task causal resting-baseline calibration (CASE, EmoWear, SWELL-KW) and neural ln(cvRMSSD) sensitivity."""
 
 from __future__ import annotations
 
@@ -34,15 +24,15 @@ import extract_features as ef  # noqa: E402
 import extract_new_datasets as end  # noqa: E402
 import extract_wesad as ew  # noqa: E402
 import ieee_taffc_eval as ev  # noqa: E402
-import run_causal_and_power_audit as rca  # noqa: E402
+import run_regime_and_power as rca  # noqa: E402
 import run_experiments as re  # noqa: E402
-import run_tabular_leakfree_audit as rtla  # noqa: E402
+import run_tabular_controls as rtla  # noqa: E402
 
-OUT_JSON = re.OUT_DIR / "results_reviewer9_controls.json"
+OUT_JSON = re.OUT_DIR / "results_causal_baselines.json"
 
 
-def summarize_v3(row: dict[str, Any], q_add: float | None = None, q_tost: float | None = None) -> dict[str, Any]:
-    res = rca.classify_apriori_regime_v3(row, q_add_fdr=q_add, tost_p_adj=q_tost, sesoi=0.03)
+def summarize_condition(row: dict[str, Any], q_add: float | None = None, q_tost: float | None = None) -> dict[str, Any]:
+    res = rca.classify_regime(row, q_add_fdr=q_add, tost_p_adj=q_tost, sesoi=0.03)
     inf = row["macro_f1_inference"]
     lo, hi = [float(x) for x in inf["tost_ci90"]]
     n_subj = max(int(row.get("n_subjects", 10)), 2)
@@ -84,10 +74,10 @@ def summarize_v3(row: dict[str, Any], q_add: float | None = None, q_tost: float 
         "tost_pass_002": bool((lo > -0.02) and (hi < 0.02)),
         "tost_pass_003": res["tost_pass_sesoi"],
         "tost_pass_005": bool((lo > -0.05) and (hi < 0.05)),
-        "disc_full": res["apriori_discriminative"],
-        "disc_bpm": res["bpm_discriminative"],
+        "disc_full": res["disc_full"],
+        "disc_bpm": res["disc_bpm"],
         "bpm_interference_flag": res["bpm_interference_flag"],
-        "regime_v3": res["apriori_regime_v3"],
+        "regime": res["regime"],
     }
 
 
@@ -436,7 +426,7 @@ def _eval_one(
         res = rca.evaluate_cbat_with_fold_transform(cond, Xs, Xt13, y, subj, model_name, seeds=seeds)
     res["cv_scheme"] = cv_scheme
     res["hrv_definition"] = hrv_def
-    res["regime_v3_summary"] = summarize_v3(res)
+    res["regime_summary"] = summarize_condition(res)
     return res
 
 
@@ -446,76 +436,75 @@ def _save_progress(payload: dict[str, Any]) -> None:
 
 def main() -> None:
     t_all = time.time()
-    print(f"Running Reviewer-9 Controls (F17a + F17b) on DEVICE={re.DEVICE}", flush=True)
+    print(f"Running causal-baseline and neural ln(cvRMSSD) controls on DEVICE={re.DEVICE}", flush=True)
 
     payload: dict[str, Any] = {
         "device": str(re.DEVICE),
-        "f17a_metadata": {},
-        "f17a_strict_causal": [],
-        "f17b_smarted_neural_cvrmssd": [],
+        "strict_causal_metadata": {},
+        "strict_causal_runs": [],
+        "smarted_neural_cvrmssd": [],
     }
 
-    # --- F17a.1: CASE Strict Pre-Task Causal (startVid EDA scaling + baseline subtraction) ---
-    print("\n=== [F17a.1] Extracting case_har_strict_causal (N=30) ===", flush=True)
+    # 1. CASE pre-task causal baseline (startVid EDA scaling + baseline subtraction)
+    print("\n=== Extracting case_har_strict_causal (N=30) ===", flush=True)
     Xs_c, Xt_c, y_c, s_c, meta_c = extract_case_strict_causal_inmem()
-    payload["f17a_metadata"]["case_har_strict_causal"] = meta_c
+    payload["strict_causal_metadata"]["case_har_strict_causal"] = meta_c
     print(f"  Extracted {meta_c}", flush=True)
     for mname in ["ALON", "GMU", "RandomForest", "XGBoost"]:
         t0 = time.time()
         r = _eval_one("case_har_strict_causal", Xs_c, Xt_c, y_c, s_c, mname, re.SEEDS[:3], "Ln_rMSSD(seq)/Ln_cvRMSSD(tab12)")
-        payload["f17a_strict_causal"].append(r)
-        vs = r["regime_v3_summary"]
+        payload["strict_causal_runs"].append(r)
+        vs = r["regime_summary"]
         print(
-            f"  [F17a CASE] {mname:12s} ({time.time()-t0:.1f}s) F1={vs['f1_full']:.4f}/{vs['f1_bpm']:.4f}/{vs['f1_nobpm']:.4f} "
-            f"d_add={vs['delta_add']:+.4f} d_del={vs['delta_del']:+.4f} TOST={vs['tost_boot_p']:.4f} -> {vs['regime_v3']}",
+            f"  [CASE] {mname:12s} ({time.time()-t0:.1f}s) F1={vs['f1_full']:.4f}/{vs['f1_bpm']:.4f}/{vs['f1_nobpm']:.4f} "
+            f"d_add={vs['delta_add']:+.4f} d_del={vs['delta_del']:+.4f} TOST={vs['tost_boot_p']:.4f} -> {vs['regime']}",
             flush=True,
         )
         _save_progress(payload)
 
-    # --- F17a.2: EmoWear Strict Pre-Task Causal (baselineB..E EDA scaling + baseline subtraction) ---
-    print("\n=== [F17a.2] Extracting emowear_arousal_strict_causal (N=47) ===", flush=True)
+    # 2. EmoWear pre-task causal baseline (baselineB..E EDA scaling + baseline subtraction)
+    print("\n=== Extracting emowear_arousal_strict_causal (N=47) ===", flush=True)
     Xs_e, Xt_e, y_e, s_e, meta_e = extract_emowear_strict_causal_inmem()
-    payload["f17a_metadata"]["emowear_arousal_strict_causal"] = meta_e
+    payload["strict_causal_metadata"]["emowear_arousal_strict_causal"] = meta_e
     print(f"  Extracted {meta_e}", flush=True)
     for mname in ["ALON", "GMU", "RandomForest", "XGBoost"]:
         t0 = time.time()
         r = _eval_one("emowear_arousal_strict_causal", Xs_e, Xt_e, y_e, s_e, mname, re.SEEDS[:3], "Ln_rMSSD(seq)/Ln_cvRMSSD(tab12)")
-        payload["f17a_strict_causal"].append(r)
-        vs = r["regime_v3_summary"]
+        payload["strict_causal_runs"].append(r)
+        vs = r["regime_summary"]
         print(
-            f"  [F17a EmoWear] {mname:12s} ({time.time()-t0:.1f}s) F1={vs['f1_full']:.4f}/{vs['f1_bpm']:.4f}/{vs['f1_nobpm']:.4f} "
-            f"d_add={vs['delta_add']:+.4f} d_del={vs['delta_del']:+.4f} TOST={vs['tost_boot_p']:.4f} -> {vs['regime_v3']}",
+            f"  [EmoWear] {mname:12s} ({time.time()-t0:.1f}s) F1={vs['f1_full']:.4f}/{vs['f1_bpm']:.4f}/{vs['f1_nobpm']:.4f} "
+            f"d_add={vs['delta_add']:+.4f} d_del={vs['delta_del']:+.4f} TOST={vs['tost_boot_p']:.4f} -> {vs['regime']}",
             flush=True,
         )
         _save_progress(payload)
 
-    # --- F17a.3: SWELL-KW Strict Pre-Task R1 Causal (N=15, True 15-fold LOSO, fold scaling only) ---
-    print("\n=== [F17a.3] Extracting swell_stress_strict_causal_r1 (N=15, R1 only) ===", flush=True)
+    # 3. SWELL-KW pre-task R1 causal baseline (N=15, True 15-fold LOSO, fold scaling only)
+    print("\n=== Extracting swell_stress_strict_causal_r1 (N=15, R1 only) ===", flush=True)
     Xs_s, Xt_s, y_s, s_s, meta_s = extract_swell_strict_causal_r1_inmem()
-    payload["f17a_metadata"]["swell_stress_strict_causal_r1"] = meta_s
+    payload["strict_causal_metadata"]["swell_stress_strict_causal_r1"] = meta_s
     print(f"  Extracted {meta_s}", flush=True)
     for mname in ["ALON", "GMU", "RandomForest", "XGBoost", "SVM-RBF"]:
         t0 = time.time()
         seeds_u = [42] if mname == "SVM-RBF" else re.SEEDS[:3]
         r = _eval_one("swell_stress_strict_causal_r1", Xs_s, Xt_s, y_s, s_s, mname, seeds_u, "Ln_rMSSD(seq)/Ln_cvRMSSD(tab12)")
-        payload["f17a_strict_causal"].append(r)
-        vs = r["regime_v3_summary"]
+        payload["strict_causal_runs"].append(r)
+        vs = r["regime_summary"]
         print(
-            f"  [F17a SWELL] {mname:12s} ({time.time()-t0:.1f}s, {r['cv_scheme']}) F1={vs['f1_full']:.4f}/{vs['f1_bpm']:.4f}/{vs['f1_nobpm']:.4f} "
-            f"d_add={vs['delta_add']:+.4f} d_del={vs['delta_del']:+.4f} TOST={vs['tost_boot_p']:.4f} -> {vs['regime_v3']}",
+            f"  [SWELL] {mname:12s} ({time.time()-t0:.1f}s, {r['cv_scheme']}) F1={vs['f1_full']:.4f}/{vs['f1_bpm']:.4f}/{vs['f1_nobpm']:.4f} "
+            f"d_add={vs['delta_add']:+.4f} d_del={vs['delta_del']:+.4f} TOST={vs['tost_boot_p']:.4f} -> {vs['regime']}",
             flush=True,
         )
         _save_progress(payload)
 
-    # --- F17b: SMARTED Neural [6, 4] Ln cvRMSSD Parity Sensitivity (S=5) ---
-    print("\n=== [F17b] Running SMARTED Neural Ln cvRMSSD Sensitivity (S=5) ===", flush=True)
+    # 4. SMARTED neural [6, 4] Ln cvRMSSD parity sensitivity (S=5)
+    print("\n=== Running SMARTED Neural Ln cvRMSSD Sensitivity (S=5) ===", flush=True)
     d_sm = np.load(ef.FEAT_DIR / "smarted_arousal_vs_rest.npz", allow_pickle=False)
     Xs_sm = d_sm["X_seq"].copy()
     Xt_sm = d_sm["X_tab"].copy()
     y_sm = d_sm["y"]
     s_sm = d_sm["subjects"]
 
-    # Identical channel-1 conversion as run_followup_controls.py (W4b / smarted_arousal_vs_rest_cvrmssd)
     mean_rr_s = np.maximum(60.0 / np.clip(Xs_sm[:, :, 0], 35.0, 220.0), 0.2)
     cv_rmssd = np.exp(Xs_sm[:, :, 1]) / (mean_rr_s ** 2)
     Xs_sm[:, :, 1] = np.log(np.maximum(cv_rmssd, 0.5))
@@ -526,19 +515,19 @@ def main() -> None:
     for mname in ["GMU", "CNN-BiLSTM", "MM-Transformer"]:
         t0 = time.time()
         r = _eval_one("smarted_arousal_vs_rest_cvrmssd", Xs_sm, Xt_sm_cv, y_sm, s_sm, mname, re.SEEDS, "Ln_cvRMSSD")
-        payload["f17b_smarted_neural_cvrmssd"].append(r)
-        vs = r["regime_v3_summary"]
+        payload["smarted_neural_cvrmssd"].append(r)
+        vs = r["regime_summary"]
         print(
-            f"  [F17b SMARTED] {mname:14s} ({time.time()-t0:.1f}s) F1={vs['f1_full']:.4f}/{vs['f1_bpm']:.4f}/{vs['f1_nobpm']:.4f} "
-            f"d_add={vs['delta_add']:+.4f} d_del={vs['delta_del']:+.4f} TOST={vs['tost_boot_p']:.4f} -> {vs['regime_v3']}",
+            f"  [SMARTED] {mname:14s} ({time.time()-t0:.1f}s) F1={vs['f1_full']:.4f}/{vs['f1_bpm']:.4f}/{vs['f1_nobpm']:.4f} "
+            f"d_add={vs['delta_add']:+.4f} d_del={vs['delta_del']:+.4f} TOST={vs['tost_boot_p']:.4f} -> {vs['regime']}",
             flush=True,
         )
         _save_progress(payload)
 
     # Check Stage-2 56-test BH-FDR outcome when smarted_arousal_vs_rest GMU uses Ln cvRMSSD
-    rv4 = json.loads((re.OUT_DIR / "results_regime_v4_10ds.json").read_text(encoding="utf-8"))
-    st2_56 = [dict(x) for x in rv4["stage2_56_runs"]]
-    gmu_cv = next(r for r in payload["f17b_smarted_neural_cvrmssd"] if r["model"] == "GMU")
+    s10 = json.loads((re.OUT_DIR / "results_10ds_summary.json").read_text(encoding="utf-8"))
+    st2_56 = [dict(x) for x in s10["stage2_56_runs"]]
+    gmu_cv = next(r for r in payload["smarted_neural_cvrmssd"] if r["model"] == "GMU")
     p_adds_sub = []
     p_tosts_sub = []
     idx_gmu = None
@@ -553,10 +542,10 @@ def main() -> None:
     assert idx_gmu is not None
     q_add_sub = ev.benjamini_hochberg(p_adds_sub)
     q_tost_sub = ev.benjamini_hochberg(p_tosts_sub)
-    gmu_cls_sub = rca.classify_apriori_regime_v3(
+    gmu_cls_sub = rca.classify_regime(
         gmu_cv, q_add_fdr=float(q_add_sub[idx_gmu]), tost_p_adj=float(q_tost_sub[idx_gmu]), sesoi=0.03
     )
-    payload["f17b_fdr56_substitution_check"] = {
+    payload["fdr56_gmu_cvrmssd_check"] = {
         "target": "smarted_arousal_vs_rest",
         "model": "GMU",
         "hrv_definition": "Ln_cvRMSSD",
@@ -564,20 +553,16 @@ def main() -> None:
         "tost_boot_p": float(gmu_cv["macro_f1_inference"]["tost_boot_p"]),
         "q_add_56_substituted": round(float(q_add_sub[idx_gmu]), 4),
         "q_tost_56_substituted": round(float(q_tost_sub[idx_gmu]), 4),
-        "regime_v3_fdr56_substituted": gmu_cls_sub["apriori_regime_v3"],
+        "regime_fdr56_substituted": gmu_cls_sub["regime"],
     }
 
     payload["elapsed_s"] = round(time.time() - t_all, 2)
     payload["counts"] = {
-        "f17a_strict_causal": len(payload["f17a_strict_causal"]),
-        "f17b_smarted_neural_cvrmssd": len(payload["f17b_smarted_neural_cvrmssd"]),
-        "f17_total": len(payload["f17a_strict_causal"]) + len(payload["f17b_smarted_neural_cvrmssd"]),
-        "stage4_corpus_total": 86 + len(payload["f17a_strict_causal"]) + len(payload["f17b_smarted_neural_cvrmssd"]),
-        "stage4_valid_total": 83 + len(payload["f17a_strict_causal"]) + len(payload["f17b_smarted_neural_cvrmssd"]),
-        "stage4_contaminated_total": 3,
+        "strict_causal_runs": len(payload["strict_causal_runs"]),
+        "smarted_neural_cvrmssd": len(payload["smarted_neural_cvrmssd"]),
     }
     _save_progress(payload)
-    print(f"\n[DONE] Saved {OUT_JSON} in {payload['elapsed_s']}s | F17 counts={payload['counts']}", flush=True)
+    print(f"\n[DONE] Saved {OUT_JSON} in {payload['elapsed_s']}s | counts={payload['counts']}", flush=True)
 
 
 if __name__ == "__main__":

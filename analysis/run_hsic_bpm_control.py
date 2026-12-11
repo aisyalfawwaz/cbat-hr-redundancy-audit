@@ -1,10 +1,4 @@
-"""Stage-4 audit: verify ALON BPM-only CBAT arm with HSIC disabled across all 22 Stage-1 conditions.
-
-Because cbat_mode in {'full', 'noBPM'} is mathematically identical whether or not HSIC is disabled
-during 'BPM'-only training, this fast exact control trains ONLY cbat_mode == 'BPM' with use_hsic=False
-(using exact Stage-1 splits and seeds) and checks F1_BPM, BalAcc_BPM, QWK_BPM, Disc(BPM), Delta_add,
-and whether any of the 22 Stage-1 regimes change.
-"""
+"""ALON BPM-only control with HSIC disabled across all 22 Stage-1 conditions."""
 from __future__ import annotations
 
 import json
@@ -89,7 +83,7 @@ def eval_bpm_only_no_hsic(cond_name: str, n_seeds: int, orig: dict) -> dict:
     da_new = float(orig["f1_full"]) - float(m_bpm["macro_f1"])
 
     # Compute regime under Gate 3 (II-R) before Gate 4 (I), checking conservative upper/lower bounds
-    orig_reg = orig["regime_v3"].split("(")[0].replace("Regime ", "").strip()
+    orig_reg = orig["regime"].split("(")[0].replace("Regime ", "").strip()
     if not orig["disc_full"]:
         reg_new = "II-C"
     else:
@@ -126,8 +120,8 @@ def eval_bpm_only_no_hsic(cond_name: str, n_seeds: int, orig: dict) -> dict:
 
 def main() -> None:
     t0 = time.time()
-    rv4 = json.loads((OUT_DIR / "results_regime_v4_10ds.json").read_text(encoding="utf-8"))
-    orig_map = {r["condition"]: r for r in rv4["stage1_22_conditions"]}
+    summary = json.loads((OUT_DIR / "results_10ds_summary.json").read_text(encoding="utf-8"))
+    orig_map = {r["condition"]: r for r in summary["stage1_22_conditions"]}
 
     rows = []
     shifts_reg = []

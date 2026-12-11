@@ -1,12 +1,4 @@
-"""Full CBAT Stage 1-4 evaluation on WESAD (7th benchmark: N=15 healthy adults, 700 Hz chest ECG+EDA).
-
-Runs True 15-fold LOSO across S=5 seeds [42..46], computes unified 15-condition BH-FDR
-by reading frozen Stage-1 results_all_conditions.json (read-only), runs paired interaction
-contrasts on ALON ablations, and executes Stage-4 coupling / Ln cvRMSSD / within-subject
-z-score / multi-horizon controls.
-
-Writes verified JSON output strictly to analysis/out/results_wesad.json.
-"""
+"""CBAT Stages 1-4 evaluation on WESAD (15-fold LOSO, chest ECG and EDA)."""
 
 from __future__ import annotations
 
@@ -21,8 +13,8 @@ from sklearn.preprocessing import StandardScaler
 import extract_features as ef
 import ieee_taffc_eval as ev
 import run_experiments as re
-import run_followup_controls as rfc
-import run_reviewer_controls as rrc
+import run_subgroup_controls as rfc
+import run_confound_controls as rrc
 
 
 def evaluate_wesad_stage1() -> list[dict[str, Any]]:
